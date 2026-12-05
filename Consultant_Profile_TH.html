@@ -1,0 +1,3633 @@
+<!DOCTYPE html>
+<html lang="th">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>Personnel Profile Studio V3 (ฉบับภาษาไทย)</title>
+  <link rel="preconnect" href="https://fonts.googleapis.com" />
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
+  <link href="https://fonts.googleapis.com/css2?family=IBM+Plex+Sans+Thai:wght@400;500;600;700&family=Inter:wght@400;500;600;700&family=Kanit:wght@400;500;600;700&family=Noto+Serif+Thai:wght@400;600;700&family=Plus+Jakarta+Sans:wght@600;700;800&family=Prompt:wght@400;500;600;700&family=Sarabun:wght@400;500;600;700&display=swap" rel="stylesheet" />
+  <style>
+    :root {
+      --primary: #0b2142;
+      --primary-dark: #07162c;
+      --primary-mid: #133463;
+      --accent: #0284c7;
+      --accent-light: #0ea5e9;
+      --accent-soft: #f0f9ff;
+      --accent-border: #bae6fd;
+
+      --header-bg: linear-gradient(135deg, #07162c 0%, #0b2142 60%, #133463 100%);
+      --header-text: #ffffff;
+      --header-subtext: #bae6fd;
+      --header-muted: #cbd5e1;
+      --header-divider: rgba(255, 255, 255, 0.15);
+      --badge-bg: rgba(14, 165, 233, 0.18);
+      --badge-text: #7dd3fc;
+      --badge-border: rgba(125, 211, 252, 0.35);
+      --contact-label: #7dd3fc;
+      --contact-text: #e2e8f0;
+      --sidebar-bg: #f8fafc;
+      --card-bg: #f8fafc;
+      --photo-ring: rgba(255, 255, 255, 0.85);
+
+      --lside-bg: linear-gradient(180deg, #07162c 0%, #0b2142 65%, #133463 100%);
+      --lside-text: #ffffff;
+      --lside-muted: #cbd5e1;
+      --lside-accent: #7dd3fc;
+      --lside-card: rgba(255, 255, 255, 0.08);
+      --lside-border: rgba(255, 255, 255, 0.16);
+
+      --doc-body-font: 'Sarabun', 'Inter', 'Leelawadee UI', Tahoma, sans-serif;
+      --doc-head-font: 'Prompt', 'Plus Jakarta Sans', 'Sarabun', sans-serif;
+      --font-scale: 1;
+      --head-scale: 1;
+      --gap-scale: 1;
+
+      --slate-900: #0f172a;
+      --slate-800: #1e293b;
+      --slate-700: #334155;
+      --slate-600: #475569;
+      --slate-500: #64748b;
+      --slate-300: #cbd5e1;
+      --slate-200: #e2e8f0;
+      --slate-100: #f1f5f9;
+    }
+
+    * { box-sizing: border-box; margin: 0; padding: 0; }
+
+    body {
+      font-family: 'Sarabun', 'Inter', 'Leelawadee UI', Tahoma, sans-serif;
+      background: #1e293b;
+      color: var(--slate-800);
+      -webkit-font-smoothing: antialiased;
+      min-height: 100vh;
+    }
+
+    /* ==================== DOCKABLE STUDIO SHELL ==================== */
+    .studio-panel {
+      background: #0f172a;
+      color: #f8fafc;
+      z-index: 250;
+      display: flex;
+      flex-direction: column;
+      border-color: rgba(255, 255, 255, 0.12);
+      box-shadow: 0 10px 35px rgba(0, 0, 0, 0.45);
+    }
+
+    /* Dock: Left Sidebar (Default) */
+    body.dock-left .studio-panel {
+      position: fixed;
+      top: 0; left: 0; bottom: 0;
+      width: 350px;
+      border-right: 1px solid rgba(255, 255, 255, 0.12);
+    }
+    body.dock-left .canvas-area {
+      margin-left: 350px;
+      padding: 28px 20px 56px;
+    }
+
+    /* Dock: Right Sidebar */
+    body.dock-right .studio-panel {
+      position: fixed;
+      top: 0; right: 0; bottom: 0;
+      width: 350px;
+      border-left: 1px solid rgba(255, 255, 255, 0.12);
+    }
+    body.dock-right .canvas-area {
+      margin-right: 350px;
+      padding: 28px 20px 56px;
+    }
+
+    /* Dock: Top Bar */
+    body.dock-top .studio-panel {
+      position: sticky;
+      top: 0; left: 0; right: 0;
+      width: 100%;
+      max-height: 330px;
+      border-bottom: 1px solid rgba(255, 255, 255, 0.12);
+    }
+    body.dock-top .panel-scroll {
+      max-width: 1280px;
+      margin: 0 auto;
+      width: 100%;
+    }
+    body.dock-top .canvas-area {
+      padding: 28px 20px 56px;
+    }
+
+    /* Dock: Hidden / Collapsed */
+    body.dock-hidden .studio-panel {
+      display: none;
+    }
+    body.dock-hidden .canvas-area {
+      padding: 28px 20px 56px;
+    }
+
+    .reopen-fab {
+      position: fixed;
+      top: 16px; left: 16px;
+      z-index: 300;
+      display: none;
+      align-items: center; gap: 6px;
+      background: #0ea5e9; color: #ffffff;
+      border: none; border-radius: 999px;
+      padding: 9px 16px; font-family: inherit;
+      font-size: 13px; font-weight: 700;
+      cursor: pointer;
+      box-shadow: 0 8px 24px rgba(0,0,0,0.4);
+    }
+    body.dock-hidden .reopen-fab { display: inline-flex; }
+
+    @media (max-width: 1120px) {
+      body.dock-left .studio-panel,
+      body.dock-right .studio-panel {
+        position: relative;
+        width: 100%;
+        height: auto;
+      }
+      body.dock-left .canvas-area,
+      body.dock-right .canvas-area {
+        margin-left: 0;
+        margin-right: 0;
+      }
+    }
+
+    /* Studio Panel Sections */
+    .panel-top {
+      padding: 12px 14px 10px;
+      background: #090f1d;
+      border-bottom: 1px solid rgba(255,255,255,0.1);
+      display: flex;
+      flex-direction: column;
+      gap: 8px;
+    }
+
+    .brand-row {
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      gap: 6px;
+    }
+
+    .studio-title {
+      font-size: 13.5px;
+      font-weight: 700;
+      color: #f8fafc;
+      display: flex;
+      align-items: center;
+      gap: 6px;
+    }
+
+    .dock-switcher {
+      display: inline-flex;
+      background: rgba(255,255,255,0.07);
+      border: 1px solid rgba(255,255,255,0.14);
+      border-radius: 6px;
+      padding: 2px;
+      gap: 2px;
+    }
+    .dock-btn {
+      border: none; background: transparent; color: #94a3b8;
+      font-size: 11px; font-weight: 600; padding: 3px 6.5px;
+      border-radius: 4px; cursor: pointer; font-family: inherit;
+    }
+    .dock-btn:hover { color: #fff; }
+    .dock-btn.active { background: #0ea5e9; color: #fff; }
+
+    .quick-grid {
+      display: grid;
+      grid-template-columns: 1fr 1fr;
+      gap: 6px;
+    }
+
+    .btn {
+      display: inline-flex; align-items: center; justify-content: center; gap: 5px;
+      padding: 7px 10px; border-radius: 6px; font-family: inherit;
+      font-size: 12px; font-weight: 600; cursor: pointer;
+      border: 1px solid rgba(255,255,255,0.16);
+      background: rgba(255,255,255,0.07); color: #f8fafc;
+      text-decoration: none; transition: all 0.14s ease;
+    }
+    .btn:hover { background: rgba(255,255,255,0.15); }
+    .btn.active { background: #f59e0b; border-color: #f59e0b; color: #0f172a; }
+    .btn-magic {
+      grid-column: 1 / -1;
+      background: linear-gradient(135deg, #10b981, #059669);
+      border-color: #10b981; color: #fff; font-size: 12.5px; padding: 8px 12px;
+    }
+    .btn-magic:hover { filter: brightness(1.08); }
+    .btn-primary { background: #0ea5e9; border-color: #0ea5e9; color: #fff; }
+    .btn-primary:hover { background: #0284c7; }
+    .btn-docx { background: #2563eb; border-color: #3b82f6; color: #fff; }
+    .btn-docx:hover { background: #1d4ed8; }
+
+    /* Sub-Tabs inside Panel */
+    .subtabs {
+      display: grid;
+      grid-template-columns: repeat(5, 1fr);
+      background: #111827;
+      border-bottom: 1px solid rgba(255,255,255,0.1);
+      padding: 4px 6px;
+      gap: 3px;
+    }
+
+    /* Active Person Bar & Roster Cards */
+    .active-person-bar {
+      background: rgba(14, 165, 233, 0.12);
+      border: 1px solid rgba(56, 189, 248, 0.3);
+      border-radius: 7px;
+      padding: 6px 9px;
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      gap: 6px;
+      font-size: 11.5px;
+    }
+    .active-person-name {
+      font-weight: 700;
+      color: #e0f2fe;
+      white-space: nowrap;
+      overflow: hidden;
+      text-overflow: ellipsis;
+    }
+    .roster-card {
+      background: rgba(2, 6, 23, 0.72);
+      border: 1px solid rgba(255,255,255,0.12);
+      border-radius: 8px;
+      padding: 9px 10px;
+      display: flex;
+      flex-direction: column;
+      gap: 7px;
+      transition: border-color 0.15s ease;
+    }
+    .roster-card.current {
+      border-color: #38bdf8;
+      background: rgba(14, 165, 233, 0.12);
+    }
+    .roster-avatar {
+      width: 36px; height: 36px; border-radius: 50%;
+      background: #1e293b; border: 1.5px solid #475569;
+      object-fit: cover; flex-shrink: 0;
+      display: flex; align-items: center; justify-content: center;
+      font-weight: 700; font-size: 13px; color: #7dd3fc; overflow: hidden;
+    }
+    .roster-avatar img { width: 100%; height: 100%; object-fit: cover; }
+    .subtab-btn {
+      border: none; background: transparent; color: #94a3b8;
+      font-family: inherit; font-size: 11.5px; font-weight: 600;
+      padding: 6px 4px; border-radius: 6px; cursor: pointer;
+      text-align: center; transition: all 0.14s ease;
+    }
+    .subtab-btn:hover { color: #f8fafc; background: rgba(255,255,255,0.05); }
+    .subtab-btn.active { background: rgba(14, 165, 233, 0.2); color: #38bdf8; border: 1px solid rgba(56,189,248,0.35); }
+
+    .panel-scroll {
+      flex: 1;
+      overflow-y: auto;
+      padding: 14px;
+      display: flex;
+      flex-direction: column;
+      gap: 14px;
+      font-size: 12px;
+    }
+
+    .panel-bottom {
+      padding: 10px 14px;
+      background: #090f1d;
+      border-top: 1px solid rgba(255,255,255,0.1);
+      display: grid;
+      grid-template-columns: 1fr 1fr;
+      gap: 7px;
+    }
+
+    /* Controls Styling inside Panel */
+    .p-group {
+      background: rgba(255,255,255,0.03);
+      border: 1px solid rgba(255,255,255,0.09);
+      border-radius: 8px;
+      padding: 10px 11px;
+      display: flex;
+      flex-direction: column;
+      gap: 8px;
+    }
+    .p-label {
+      font-size: 11.5px;
+      font-weight: 700;
+      color: #cbd5e1;
+      display: flex;
+      justify-content: space-between;
+      align-items: center;
+    }
+    .p-val {
+      color: #38bdf8;
+      font-weight: 700;
+      font-family: 'Inter', monospace;
+      font-size: 11px;
+    }
+
+    .tpl-list {
+      display: grid;
+      grid-template-columns: 1fr;
+      gap: 5px;
+    }
+    body.dock-top .tpl-list {
+      grid-template-columns: repeat(5, 1fr);
+    }
+
+    .tpl-option {
+      text-align: left;
+      padding: 7px 10px;
+      border-radius: 6px;
+      border: 1px solid rgba(255,255,255,0.12);
+      background: rgba(255,255,255,0.05);
+      color: #cbd5e1;
+      font-family: inherit;
+      font-size: 12px;
+      font-weight: 600;
+      cursor: pointer;
+    }
+    .tpl-option:hover { background: rgba(255,255,255,0.1); color: #fff; }
+    .tpl-option.selected { background: #0ea5e9; border-color: #38bdf8; color: #ffffff; }
+
+    .seg-row {
+      display: flex; flex-wrap: wrap; gap: 4px;
+    }
+    .seg-btn {
+      flex: 1; min-width: fit-content;
+      border: 1px solid rgba(255,255,255,0.13);
+      background: rgba(255,255,255,0.05);
+      color: #cbd5e1; font-family: inherit; font-size: 11.3px; font-weight: 600;
+      padding: 5px 8px; border-radius: 5px; cursor: pointer;
+    }
+    .seg-btn.selected { background: #0ea5e9; border-color: #38bdf8; color: #fff; }
+
+    .swatch-row { display: flex; align-items: center; gap: 6px; flex-wrap: wrap; }
+    .swatch {
+      width: 25px; height: 25px; border-radius: 50%;
+      border: 2px solid rgba(255,255,255,0.3); cursor: pointer;
+    }
+    .swatch.selected { border-color: #fff; box-shadow: 0 0 0 2px #f59e0b; }
+
+    .color-chip {
+      display: inline-flex; align-items: center; gap: 5px;
+      background: rgba(255,255,255,0.07); border: 1px solid rgba(255,255,255,0.16);
+      padding: 3px 8px; border-radius: 6px; cursor: pointer; font-size: 11.5px;
+    }
+    .color-chip input[type="color"] { width: 18px; height: 18px; border: none; background: none; cursor: pointer; }
+
+    .slider-full {
+      width: 100%;
+      accent-color: #0ea5e9;
+      cursor: pointer;
+    }
+
+    .select-dark, .input-dark {
+      width: 100%;
+      background: #020617;
+      color: #f8fafc;
+      border: 1px solid #334155;
+      border-radius: 6px;
+      padding: 6px 8px;
+      font-family: inherit;
+      font-size: 12px;
+    }
+
+    /* Section Manager Items */
+    .sec-mgr-list { display: flex; flex-direction: column; gap: 6px; }
+    .sec-mgr-item {
+      background: rgba(2, 6, 23, 0.65);
+      border: 1px solid rgba(255,255,255,0.12);
+      border-radius: 7px;
+      padding: 7px 8px;
+      display: flex;
+      flex-direction: column;
+      gap: 5px;
+    }
+    .sec-mgr-top {
+      display: flex; align-items: center; gap: 6px;
+    }
+    .sec-mgr-top input[type="text"] {
+      flex: 1; min-width: 0;
+      background: rgba(255,255,255,0.06); color: #f8fafc;
+      border: 1px solid rgba(255,255,255,0.14); border-radius: 4px;
+      padding: 3px 6px; font-family: inherit; font-size: 11.5px;
+    }
+    .sec-mgr-meta {
+      display: flex; align-items: center; justify-content: space-between; gap: 4px;
+      font-size: 11px; color: #94a3b8;
+    }
+    .mini-select {
+      background: #0f172a; color: #e2e8f0; border: 1px solid #334155;
+      border-radius: 4px; padding: 2px 4px; font-size: 11px; font-family: inherit;
+    }
+    .icon-btn {
+      border: 1px solid rgba(255,255,255,0.15); background: rgba(255,255,255,0.06);
+      color: #cbd5e1; border-radius: 4px; padding: 2px 6px; font-size: 11px; cursor: pointer;
+    }
+    .icon-btn:hover { background: rgba(255,255,255,0.16); color: #fff; }
+
+    /* ==================== MULTI-PAGE A4 CANVAS ==================== */
+    .pages-stack {
+      display: flex;
+      flex-direction: column;
+      align-items: center;
+      gap: 28px;
+    }
+
+    .a4-page {
+      width: 210mm;
+      height: 297mm;
+      background: #ffffff;
+      box-shadow: 0 20px 50px rgba(0, 0, 0, 0.45);
+      display: flex;
+      flex-direction: column;
+      overflow: hidden;
+      position: relative;
+      font-family: var(--doc-body-font);
+    }
+
+    .a4-page.auto-height {
+      height: auto;
+      min-height: 297mm;
+      overflow: visible;
+    }
+
+    body.edit-mode [data-editable="true"] {
+      outline: 1.5px dashed #f59e0b;
+      outline-offset: 2px;
+      border-radius: 3px;
+      cursor: text;
+    }
+    body.edit-mode [data-editable="true"]:focus {
+      outline: 2px solid var(--accent-light);
+      background: rgba(14, 165, 233, 0.08);
+    }
+
+    /* ==================== PHOTO & LOGO DYNAMIC SIZING ==================== */
+    .photo-slot {
+      position: relative;
+      flex-shrink: 0;
+      border: 2.5px solid var(--photo-ring);
+      background: rgba(148, 163, 184, 0.14);
+      overflow: hidden;
+      display: flex;
+      flex-direction: column;
+      align-items: center;
+      justify-content: center;
+      cursor: pointer;
+      box-shadow: 0 4px 12px rgba(0,0,0,0.14);
+    }
+    .photo-slot.shape-hidden { display: none !important; }
+    .photo-slot.empty { border-style: dashed; border-width: 1.5px; box-shadow: none; }
+    .photo-slot img { width: 100%; height: 100%; object-fit: cover; display: block; transform-origin: center center; }
+    .photo-placeholder { text-align: center; font-size: 9.5px; line-height: 1.2; padding: 4px; opacity: 0.85; pointer-events: none; }
+
+    .company-logo-img {
+      object-fit: contain;
+      margin-bottom: 4px;
+    }
+    .company-logo-img.bg-white-box {
+      background: #ffffff;
+      padding: 4px 8px;
+      border-radius: 5px;
+      border: 1px solid var(--slate-200);
+    }
+
+    /* ==================== DOCUMENT TYPOGRAPHY & SECTIONS ==================== */
+    .sec-title {
+      font-family: var(--doc-head-font);
+      font-size: calc(13.2px * var(--font-scale) * var(--head-scale));
+      font-weight: 700;
+      color: var(--primary);
+      display: flex; align-items: center; gap: 7px;
+      padding-bottom: 5px;
+      border-bottom: 2px solid var(--slate-200);
+      margin-bottom: calc(9px * var(--gap-scale));
+    }
+    .sec-title::before {
+      content: ''; display: inline-block; width: 4px; height: 14px;
+      background: var(--accent); border-radius: 2px; flex-shrink: 0;
+    }
+
+    .summary-p {
+      font-size: calc(12.4px * var(--font-scale));
+      line-height: calc(1.56 * var(--gap-scale));
+      color: var(--slate-700);
+    }
+
+    .cap-grid { display: grid; grid-template-columns: 1fr 1fr; gap: calc(8px * var(--gap-scale)); }
+    .cap-box {
+      background: var(--card-bg); border: 1px solid var(--slate-200);
+      border-left: 3px solid var(--primary-mid); border-radius: 5px;
+      padding: calc(7px * var(--gap-scale)) 10px;
+    }
+    .cap-box-title {
+      font-family: var(--doc-head-font);
+      font-size: calc(11.6px * var(--font-scale)); font-weight: 700; color: var(--primary); margin-bottom: 2px;
+    }
+    .cap-box-desc { font-size: calc(11.2px * var(--font-scale)); line-height: 1.43; color: var(--slate-600); }
+    .cap-list { list-style: none; display: flex; flex-direction: column; gap: calc(5px * var(--gap-scale)); }
+    .cap-list li { font-size: calc(12px * var(--font-scale)); line-height: 1.48; color: var(--slate-700); padding-left: 13px; position: relative; }
+    .cap-list li::before { content: '▸'; position: absolute; left: 0; color: var(--accent); font-weight: 700; }
+
+    .exp-wrap { display: flex; flex-direction: column; gap: calc(12px * var(--gap-scale)); }
+    .exp-entry.style-timeline { position: relative; padding-left: 14px; border-left: 2px solid var(--slate-200); }
+    .exp-entry.style-timeline:first-child { border-left-color: var(--accent-light); }
+    .exp-entry.style-timeline::before {
+      content: ''; position: absolute; left: -5px; top: 5px;
+      width: 8px; height: 8px; border-radius: 50%; background: var(--slate-300); border: 2px solid #fff;
+    }
+    .exp-entry.style-timeline:first-child::before { background: var(--accent); }
+    .exp-entry.style-cards { background: var(--card-bg); border: 1px solid var(--slate-200); border-radius: 6px; padding: calc(8px * var(--gap-scale)) 11px; }
+    .exp-entry.style-classic { padding-bottom: calc(8px * var(--gap-scale)); border-bottom: 1px dashed var(--slate-200); }
+    .exp-entry.style-classic:last-child { border-bottom: none; padding-bottom: 0; }
+
+    .exp-head { display: flex; justify-content: space-between; align-items: baseline; gap: 8px; flex-wrap: wrap; }
+    .exp-role { font-family: var(--doc-head-font); font-size: calc(12.8px * var(--font-scale)); font-weight: 700; color: var(--slate-900); }
+    .exp-period {
+      font-size: calc(11px * var(--font-scale)); font-weight: 600;
+      color: var(--accent); background: var(--accent-soft); border: 1px solid var(--accent-border);
+      padding: 1px 8px; border-radius: 999px; white-space: nowrap;
+    }
+    .exp-comp { font-size: calc(11.9px * var(--font-scale)); font-weight: 600; color: var(--primary-mid); margin: 2px 0 4px; }
+    .exp-ul { list-style: none; display: flex; flex-direction: column; gap: 3.5px; }
+    .exp-ul li { font-size: calc(12px * var(--font-scale)); line-height: 1.5; color: var(--slate-700); padding-left: 12px; position: relative; }
+    .exp-ul li::before { content: '•'; position: absolute; left: 0; color: var(--accent); font-weight: 700; }
+
+    .skill-tags-group { margin-bottom: calc(9px * var(--gap-scale)); }
+    .skill-tags-group:last-child { margin-bottom: 0; }
+    .skill-cat-title { font-size: calc(11.4px * var(--font-scale)); font-weight: 700; color: var(--slate-700); margin-bottom: 4px; }
+    .tag-row { display: flex; flex-wrap: wrap; gap: 4.5px; }
+    .sk-tag { font-size: calc(10.9px * var(--font-scale)); font-weight: 600; color: var(--slate-800); background: #fff; border: 1px solid var(--slate-300); padding: 2px 7.5px; border-radius: 4px; }
+    .sk-tag.pri { background: var(--accent-soft); border-color: var(--accent-border); color: var(--primary); }
+
+    .skill-kv-table { width: 100%; border-collapse: collapse; font-size: calc(11.6px * var(--font-scale)); }
+    .skill-kv-table td { padding: calc(4.5px * var(--gap-scale)) 6px; border-bottom: 1px solid var(--slate-200); vertical-align: top; }
+    .skill-kv-table tr:last-child td { border-bottom: none; }
+    .skill-kv-key { font-weight: 700; color: var(--primary); width: 38%; }
+    .skill-kv-val { color: var(--slate-700); }
+
+    .skill-compact-list { list-style: none; display: flex; flex-direction: column; gap: calc(5px * var(--gap-scale)); font-size: calc(11.5px * var(--font-scale)); }
+    .skill-compact-list li { line-height: 1.45; color: var(--slate-700); }
+
+    .cert-stack { display: flex; flex-direction: column; gap: calc(7px * var(--gap-scale)); }
+    .cert-box { background: #fff; border: 1px solid var(--slate-200); border-radius: 5px; padding: calc(6px * var(--gap-scale)) 9px; }
+    .cert-name { font-size: calc(11.3px * var(--font-scale)); font-weight: 600; color: var(--slate-900); line-height: 1.34; }
+    .cert-org  { font-size: calc(10.6px * var(--font-scale)); font-weight: 600; color: var(--accent); margin-top: 1.5px; }
+
+    .edu-stack { display: flex; flex-direction: column; gap: calc(8px * var(--gap-scale)); }
+    .edu-box { padding-left: 9px; border-left: 2px solid var(--accent-light); }
+    .edu-deg { font-size: calc(11.7px * var(--font-scale)); font-weight: 700; color: var(--slate-900); line-height: 1.35; }
+    .edu-fac { font-size: calc(11.1px * var(--font-scale)); color: var(--slate-600); margin-top: 1px; }
+
+    .doc-footer {
+      background: var(--slate-100); border-top: 1px solid var(--slate-200);
+      padding: 7px 28px; display: flex; justify-content: space-between; align-items: center;
+      font-size: 10.3px; color: var(--slate-500); margin-top: auto;
+    }
+
+    /* Templates */
+    .tpl-header-banner {
+      background: var(--header-bg); color: var(--header-text);
+      padding: calc(18px * var(--gap-scale)) 28px calc(14px * var(--gap-scale));
+      border-bottom: 4px solid var(--accent-light);
+    }
+    .tpl-badge {
+      display: inline-block; font-family: var(--doc-head-font);
+      font-size: 10px; font-weight: 700; text-transform: uppercase; letter-spacing: 1px;
+      color: var(--badge-text); background: var(--badge-bg); border: 1px solid var(--badge-border);
+      padding: 2.5px 9px; border-radius: 4px; margin-bottom: 5px;
+    }
+    .tpl-name {
+      font-family: var(--doc-head-font);
+      font-size: calc(23.5px * var(--font-scale) * var(--head-scale));
+      font-weight: 700; line-height: 1.18; color: var(--header-text);
+    }
+    .tpl-role { font-size: calc(13.5px * var(--font-scale)); font-weight: 500; color: var(--header-subtext); margin-top: 3px; }
+    .tpl-contact-strip {
+      margin-top: 11px; padding-top: 9px; border-top: 1px solid var(--header-divider);
+      display: flex; flex-wrap: wrap; gap: 6px 22px; font-size: calc(12px * var(--font-scale)); color: var(--contact-text);
+    }
+
+    .tpl-split-grid { display: grid; grid-template-columns: 1.72fr 1fr; flex: 1; min-height: 0; }
+    .tpl-split-main { padding: calc(18px * var(--gap-scale)) 22px 14px 28px; display: flex; flex-direction: column; gap: calc(15px * var(--gap-scale)); }
+    .tpl-split-side { background: var(--sidebar-bg); border-left: 1px solid var(--slate-200); padding: calc(18px * var(--gap-scale)) 24px 14px 20px; display: flex; flex-direction: column; gap: calc(15px * var(--gap-scale)); }
+
+    .tpl-lside-grid { display: grid; grid-template-columns: 0.92fr 1.88fr; flex: 1; min-height: 0; }
+    .tpl-lside-panel { background: var(--lside-bg); color: var(--lside-text); padding: 24px 20px 18px; display: flex; flex-direction: column; gap: calc(15px * var(--gap-scale)); border-right: 3px solid var(--accent-light); }
+    .tpl-lside-panel .sec-title { color: var(--lside-text); border-bottom-color: var(--lside-border); }
+    .tpl-lside-panel .sec-title::before { background: var(--lside-accent); }
+    .tpl-lside-panel .skill-cat-title { color: var(--lside-accent); }
+    .tpl-lside-panel .sk-tag { background: var(--lside-card); border-color: var(--lside-border); color: var(--lside-text); }
+    .tpl-lside-panel .skill-kv-key { color: var(--lside-accent); }
+    .tpl-lside-panel .skill-kv-val, .tpl-lside-panel .skill-compact-list li { color: var(--lside-text); }
+    .tpl-lside-panel .skill-kv-table td { border-bottom-color: var(--lside-border); }
+    .tpl-lside-panel .edu-deg { color: var(--lside-text); }
+    .tpl-lside-panel .edu-fac { color: var(--lside-muted); }
+    .tpl-lside-panel .cert-box { background: var(--lside-card); border-color: var(--lside-border); }
+    .tpl-lside-panel .cert-name { color: var(--lside-text); }
+    .tpl-lside-panel .cert-org { color: var(--lside-accent); }
+    .tpl-lside-main { padding: 22px 26px 14px 24px; display: flex; flex-direction: column; gap: calc(14px * var(--gap-scale)); background: #fff; }
+
+    .tpl-tor-top { background: var(--header-bg); color: var(--header-text); padding: 13px 28px; border-bottom: 3px solid var(--accent-light); display: flex; justify-content: space-between; align-items: center; }
+    .tpl-tor-body { padding: calc(15px * var(--gap-scale)) 28px 12px; display: flex; flex-direction: column; gap: calc(13px * var(--gap-scale)); flex: 1; }
+    .tor-info-box { display: flex; align-items: center; gap: 16px; border: 1px solid var(--slate-300); background: var(--sidebar-bg); border-radius: 6px; padding: 10px 14px; }
+    .tor-kv-grid { flex: 1; display: grid; grid-template-columns: 1fr 1fr; gap: 5px 18px; font-size: calc(12.2px * var(--font-scale)); }
+    .tor-kv-row strong { color: var(--primary); display: inline-block; min-width: 72px; }
+
+    .tpl-bento-canvas { background: var(--slate-100); padding: 16px 20px 12px; display: flex; flex-direction: column; gap: calc(11px * var(--gap-scale)); flex: 1; }
+    .bento-header-card { background: var(--header-bg); color: var(--header-text); border-radius: 10px; padding: 16px 22px 13px; border-left: 5px solid var(--accent-light); }
+    .bento-grid { display: grid; grid-template-columns: 1.65fr 1fr; gap: 11px; flex: 1; min-height: 0; }
+    .bento-col { display: flex; flex-direction: column; gap: 11px; }
+    .bento-card { background: #fff; border: 1px solid var(--slate-200); border-radius: 9px; padding: calc(12px * var(--gap-scale)) 15px; }
+
+    .tpl-minimal-wrap { border-left: 7px solid var(--primary); padding: 22px 28px 14px 24px; display: flex; flex-direction: column; gap: calc(14px * var(--gap-scale)); flex: 1; }
+    .min-header { display: flex; justify-content: space-between; align-items: flex-start; gap: 16px; padding-bottom: 12px; border-bottom: 2px solid var(--primary); }
+    .min-row { display: grid; grid-template-columns: 150px 1fr; gap: 16px; padding-bottom: calc(11px * var(--gap-scale)); border-bottom: 1px solid var(--slate-200); }
+    .min-row:last-child { border-bottom: none; padding-bottom: 0; }
+    .min-row-label { font-family: var(--doc-head-font); font-size: calc(12px * var(--font-scale) * var(--head-scale)); font-weight: 700; color: var(--primary); text-transform: uppercase; padding-top: 2px; }
+
+    /* Running Header on Page 2+ */
+    .subpage-header {
+      background: var(--header-bg);
+      color: var(--header-text);
+      padding: 12px 28px;
+      border-bottom: 3px solid var(--accent-light);
+      display: flex;
+      justify-content: space-between;
+      align-items: center;
+      gap: 12px;
+    }
+    .subpage-body {
+      padding: 20px 28px 16px;
+      display: flex;
+      flex-direction: column;
+      gap: calc(15px * var(--gap-scale));
+      flex: 1;
+    }
+    .empty-page-hint {
+      border: 2px dashed var(--slate-300);
+      border-radius: 10px;
+      padding: 36px 24px;
+      text-align: center;
+      color: var(--slate-500);
+      background: #f8fafc;
+      margin: 20px 0;
+    }
+
+    /* Modals & Toast */
+    .modal-backdrop {
+      position: fixed; inset: 0;
+      background: rgba(2, 6, 23, 0.78);
+      backdrop-filter: blur(4px);
+      z-index: 500;
+      display: none; align-items: center; justify-content: center;
+      padding: 20px;
+    }
+    .modal-backdrop.open { display: flex; }
+    .modal-card {
+      background: #0f172a; color: #f8fafc;
+      border: 1px solid rgba(255,255,255,0.15); border-radius: 14px;
+      width: 100%; max-width: 880px; max-height: 90vh;
+      display: flex; flex-direction: column; overflow: hidden;
+      box-shadow: 0 25px 60px rgba(0,0,0,0.55);
+    }
+    .modal-header { padding: 13px 20px; background: #1e293b; border-bottom: 1px solid rgba(255,255,255,0.1); display: flex; justify-content: space-between; align-items: center; }
+    .modal-tabs { display: flex; gap: 6px; }
+    .modal-tab { padding: 6px 14px; border-radius: 7px; border: none; font-family: inherit; font-size: 12.5px; font-weight: 600; cursor: pointer; background: rgba(255,255,255,0.07); color: #cbd5e1; }
+    .modal-tab.active { background: #0ea5e9; color: #fff; }
+    .modal-body { padding: 18px 20px; overflow-y: auto; flex: 1; font-size: 13px; }
+    .paste-textarea { width: 100%; min-height: 290px; background: #020617; color: #f1f5f9; border: 1px solid #334155; border-radius: 8px; padding: 12px; font-family: inherit; font-size: 13px; line-height: 1.55; resize: vertical; }
+    .form-grid { display: grid; grid-template-columns: 1fr 1fr; gap: 10px 14px; }
+    .form-field { display: flex; flex-direction: column; gap: 4px; }
+    .form-field.full { grid-column: 1 / -1; }
+    .form-field label { font-size: 11.5px; font-weight: 600; color: #94a3b8; }
+    .form-field input, .form-field textarea { background: #020617; color: #f8fafc; border: 1px solid #334155; border-radius: 6px; padding: 7px 10px; font-family: inherit; font-size: 12.5px; }
+    .form-field textarea { min-height: 68px; resize: vertical; line-height: 1.5; }
+    .modal-footer { padding: 12px 20px; background: #1e293b; border-top: 1px solid rgba(255,255,255,0.1); display: flex; justify-content: space-between; align-items: center; flex-wrap: wrap; gap: 10px; }
+
+    .toast {
+      position: fixed; bottom: 22px; right: 22px;
+      background: #059669; color: #fff; padding: 10px 16px; border-radius: 8px;
+      font-size: 13px; font-weight: 600; z-index: 600;
+      box-shadow: 0 10px 25px rgba(0,0,0,0.35);
+      opacity: 0; transform: translateY(10px); pointer-events: none; transition: all 0.22s ease;
+    }
+    .toast.show { opacity: 1; transform: translateY(0); }
+
+    @page { size: A4 portrait; margin: 0; }
+
+    @media print {
+      body, body.dock-left, body.dock-right, body.dock-top, body.dock-hidden {
+        background: #ffffff !important;
+        padding: 0 !important;
+        margin: 0 !important;
+        -webkit-print-color-adjust: exact;
+        print-color-adjust: exact;
+      }
+      .studio-panel, .reopen-fab, .modal-backdrop, .toast, .empty-page-hint {
+        display: none !important;
+      }
+      .canvas-area {
+        margin: 0 !important;
+        padding: 0 !important;
+      }
+      .pages-stack {
+        gap: 0 !important;
+      }
+      .photo-slot.empty {
+        display: none !important;
+      }
+      .a4-page {
+        box-shadow: none !important;
+        margin: 0 !important;
+        width: 210mm !important;
+        height: 297mm !important;
+        page-break-after: always;
+        break-after: page;
+      }
+      .a4-page.auto-height {
+        height: auto !important;
+        min-height: 297mm !important;
+      }
+      .a4-page:last-child {
+        page-break-after: auto;
+        break-after: auto;
+      }
+      [data-editable="true"] { outline: none !important; }
+    }
+  </style>
+</head>
+<body class="dock-left">
+
+  <input type="file" id="photoInput" accept="image/*" style="display:none" />
+  <input type="file" id="logoInput" accept="image/*" style="display:none" />
+  <input type="file" id="jsonFileInput" accept=".json,application/json" multiple style="display:none" />
+
+  <!-- Floating Reopen Button when Panel is Hidden -->
+  <button type="button" class="reopen-fab" onclick="setDock('left')">⚙️ เปิดเมนูตั้งค่า Studio</button>
+
+  <!-- ==================== DOCKABLE STUDIO CUSTOMIZER PANEL ==================== -->
+  <aside class="studio-panel" id="studioPanel">
+    <div class="panel-top">
+      <div class="brand-row">
+        <div class="studio-title">⚡ Profile Studio</div>
+        <div class="dock-switcher" title="ย้ายตำแหน่งแถบเมนู">
+          <button type="button" class="dock-btn active" data-dock="left" onclick="setDock('left')" title="ย้ายเมนูไว้ด้านซ้าย">⬅️ ซ้าย</button>
+          <button type="button" class="dock-btn" data-dock="right" onclick="setDock('right')" title="ย้ายเมนูไว้ด้านขวา">➡️ ขวา</button>
+          <button type="button" class="dock-btn" data-dock="top" onclick="setDock('top')" title="ย้ายเมนูไว้ด้านบน">⬆️ บน</button>
+          <button type="button" class="dock-btn" data-dock="hidden" onclick="setDock('hidden')" title="ซ่อนแถบเมนู">✕</button>
+        </div>
+      </div>
+
+      <!-- Active Person Status & Save/Switch Bar -->
+      <div class="active-person-bar">
+        <div class="active-person-name" id="lblActivePerson" title="โปรไฟล์ที่กำลังเปิดแก้ไข">👤 xxxxxx xxxxxxxx</div>
+        <div style="display:flex;gap:4px;flex-shrink:0;">
+          <button type="button" class="icon-btn" style="background:#0284c7;border-color:#38bdf8;color:#fff;font-weight:700;" onclick="saveCurrentToRoster(false)" title="บันทึกโปรไฟล์นี้เก็บในคลัง">💾 บันทึก</button>
+          <button type="button" class="icon-btn" onclick="startNewPersonPrompt()" title="สร้างโปรไฟล์คนใหม่ (คงโลโก้และสีเดิม)">➕ คนใหม่</button>
+          <button type="button" class="icon-btn" onclick="openRosterModal()" title="เปิดคลังรายชื่อและจัดการไฟล์">👥 (<span id="lblRosterCount">0</span>)</button>
+        </div>
+      </div>
+
+      <div class="quick-grid">
+        <button type="button" class="btn btn-magic" onclick="openModal('paste')">📋 วางข้อความชุดเดียว (Auto-Fill)</button>
+        <button type="button" class="btn" onclick="openModal('form')">📝 แก้ในฟอร์ม</button>
+        <button type="button" class="btn" id="editBtn" onclick="toggleEdit()">✏️ แก้บนกระดาษ</button>
+        <a href="Consultant_Profile_EN.html" class="btn">🌐 สลับหน้า EN</a>
+        <button type="button" class="btn" onclick="addPage()">➕ เพิ่มหน้า (<span id="lblPgCount">1</span>)</button>
+      </div>
+    </div>
+
+    <!-- 5 Organized Studio Tabs (Added 👥 คลัง/ไฟล์) -->
+    <div class="subtabs">
+      <button type="button" class="subtab-btn" data-stab="roster" onclick="setStudioTab('roster')">👥 รายชื่อ</button>
+      <button type="button" class="subtab-btn active" data-stab="layout" onclick="setStudioTab('layout')">📄 เทมเพลต</button>
+      <button type="button" class="subtab-btn" data-stab="font" onclick="setStudioTab('font')">🔤 ฟอนต์</button>
+      <button type="button" class="subtab-btn" data-stab="media" onclick="setStudioTab('media')">🖼️ รูป/โลโก้</button>
+      <button type="button" class="subtab-btn" data-stab="sections" onclick="setStudioTab('sections')">📑 หัวข้อ</button>
+    </div>
+
+    <div class="panel-scroll">
+      <!-- TAB 0: MULTI-PERSON ROSTER & SAVE/LOAD DATA FILES -->
+      <div id="stab-roster" style="display:none;flex-direction:column;gap:11px;">
+        <div class="p-group">
+          <div class="p-label"><span>💾 บันทึก / เปิดไฟล์ข้อมูล (.json)</span></div>
+          <p style="font-size:11px;color:#94a3b8;line-height:1.45;">
+            บันทึกข้อมูลเก็บเป็นไฟล์ลงโฟลเดอร์ในเครื่อง เพื่อนำกลับมาเปิดแก้ไขภายหลัง หรือส่งต่อไฟล์ให้เพื่อนร่วมทีมใช้งานต่อได้ทันที
+          </p>
+          <div style="display:grid;grid-template-columns:1fr 1fr;gap:6px;">
+            <button type="button" class="btn btn-primary" onclick="exportCurrentPersonJson()">💾 Save คนนี้ (.json)</button>
+            <button type="button" class="btn" onclick="document.getElementById('jsonFileInput').click()">📂 เปิดไฟล์ (.json)</button>
+          </div>
+          <button type="button" class="btn" onclick="exportAllRosterJson()">📦 Save รวมรายชื่อทุกคนเป็นไฟล์เดียว (.json)</button>
+        </div>
+
+        <div class="p-group">
+          <div class="p-label">
+            <span>👥 คลังรายชื่อในเครื่อง</span>
+            <span class="p-val" id="valRosterTotal">0 คน</span>
+          </div>
+          <div style="display:grid;grid-template-columns:1fr 1fr;gap:6px;">
+            <button type="button" class="btn btn-magic" style="grid-column:auto;padding:6.5px 8px;font-size:11.5px;" onclick="saveCurrentToRoster(false)">💾 บันทึกทับคนเดิม</button>
+            <button type="button" class="btn" onclick="saveCurrentToRoster(true)">➕ บันทึกเป็นคนใหม่</button>
+          </div>
+          <button type="button" class="btn" onclick="startNewPersonPrompt()">✨ เคลียร์ฟอร์มเริ่มทำคนถัดไป (คงโลโก้/สีเดิม)</button>
+
+          <input type="text" id="sideRosterSearch" class="input-dark" placeholder="🔍 ค้นหาชื่อ, ตำแหน่ง, หรือทักษะ (เช่น F5)..." oninput="renderRosterLists()" style="margin-top:4px;" />
+          <div id="sideRosterList" style="display:flex;flex-direction:column;gap:7px;margin-top:4px;"></div>
+          <button type="button" class="btn" onclick="openRosterModal()">🔍 เปิดหน้าต่างจัดการรายชื่อแบบเต็มจอ</button>
+        </div>
+      </div>
+      <!-- TAB 1: LAYOUT, PAGES, COLORS, TONE -->
+      <div id="stab-layout" style="display:flex;flex-direction:column;gap:11px;">
+        <div class="p-group">
+          <div class="p-label"><span>เลือก Template (5 แบบ)</span></div>
+          <div class="tpl-list" id="tplGroup">
+            <button type="button" class="tpl-option selected" data-tpl="split" onclick="setOpt('template','split')">1. Executive 2 คอลัมน์ (แถบขวา)</button>
+            <button type="button" class="tpl-option" data-tpl="sidebar" onclick="setOpt('template','sidebar')">2. Modern Left Sidebar (แถบซ้าย)</button>
+            <button type="button" class="tpl-option" data-tpl="classic" onclick="setOpt('template','classic')">3. ตารางทางการ 1 คอลัมน์ (TOR)</button>
+            <button type="button" class="tpl-option" data-tpl="cards" onclick="setOpt('template','cards')">4. การ์ดโมเดิร์น (Bento Grid)</button>
+            <button type="button" class="tpl-option" data-tpl="minimal" onclick="setOpt('template','minimal')">5. มินิมอลผู้บริหาร (Minimalist)</button>
+          </div>
+        </div>
+
+        <div class="p-group">
+          <div class="p-label">
+            <span>จัดการจำนวนหน้า A4</span>
+            <span class="p-val" id="valPageInfo">1 หน้า</span>
+          </div>
+          <div style="display:flex;gap:6px;">
+            <button type="button" class="btn" style="flex:1;" onclick="addPage()">➕ เพิ่มหน้า A4</button>
+            <button type="button" class="btn" style="flex:1;" onclick="removePage()">➖ ลบหน้าท้าย</button>
+          </div>
+          <label style="display:flex;align-items:center;gap:6px;color:#cbd5e1;font-size:11.5px;cursor:pointer;margin-top:2px;">
+            <input type="checkbox" id="chkAutoHeight" onchange="setOpt('autoHeight', this.checked)" style="accent-color:#0ea5e9;" />
+            <span>ปลดล็อกความสูงหน้ากระดาษยืดตามเนื้อหา</span>
+          </label>
+        </div>
+
+        <div class="p-group">
+          <div class="p-label"><span>ชุดสีและสีกำหนดเอง</span></div>
+          <div class="swatch-row" id="swatchList">
+            <button type="button" class="swatch selected" title="Cyber Navy" style="background:linear-gradient(135deg,#0b2142 50%,#0284c7 50%)" onclick="applyPreset('navy', this)"></button>
+            <button type="button" class="swatch" title="Royal Blue" style="background:linear-gradient(135deg,#1e3a8a 50%,#2563eb 50%)" onclick="applyPreset('royal', this)"></button>
+            <button type="button" class="swatch" title="Emerald Trust" style="background:linear-gradient(135deg,#064e3b 50%,#059669 50%)" onclick="applyPreset('emerald', this)"></button>
+            <button type="button" class="swatch" title="Executive Gold" style="background:linear-gradient(135deg,#18181b 50%,#d97706 50%)" onclick="applyPreset('gold', this)"></button>
+            <button type="button" class="swatch" title="Crimson Prestige" style="background:linear-gradient(135deg,#4c0519 50%,#be123c 50%)" onclick="applyPreset('crimson', this)"></button>
+            <button type="button" class="swatch" title="Indigo Tech" style="background:linear-gradient(135deg,#1e1b4b 50%,#4f46e5 50%)" onclick="applyPreset('indigo', this)"></button>
+          </div>
+          <div style="display:flex;gap:8px;margin-top:2px;">
+            <label class="color-chip" style="flex:1;justify-content:center;"><input type="color" id="primaryPicker" value="#0b2142" oninput="onCustomColor()" /><span>สีหลัก</span></label>
+            <label class="color-chip" style="flex:1;justify-content:center;"><input type="color" id="accentPicker" value="#0284c7" oninput="onCustomColor()" /><span>สีเน้น</span></label>
+          </div>
+        </div>
+
+        <div class="p-group">
+          <div class="p-label"><span>โทนเอกสาร (Tone)</span></div>
+          <div class="seg-row" id="toneGroup">
+            <button type="button" class="seg-btn selected" data-val="dark" onclick="setOpt('tone','dark')">เข้มทางการ</button>
+            <button type="button" class="seg-btn" data-val="soft" onclick="setOpt('tone','soft')">ซอฟต์พาสเทล</button>
+            <button type="button" class="seg-btn" data-val="light" onclick="setOpt('tone','light')">สว่างมินิมอล</button>
+          </div>
+        </div>
+      </div>
+
+      <!-- TAB 2: FONT FAMILY & GRANULAR SIZING -->
+      <div id="stab-font" style="display:none;flex-direction:column;gap:11px;">
+        <div class="p-group">
+          <div class="p-label"><span>ตระกูลฟอนต์ (Font Family)</span></div>
+          <select id="selFontMode" class="select-dark" onchange="setOpt('fontMode', this.value)">
+            <option value="standard">Sarabun + Inter (มาตรฐาน อ่านง่าย)</option>
+            <option value="modern">Prompt + Plus Jakarta (โมเดิร์นคมชัด)</option>
+            <option value="kanit">Kanit + Inter (ทันสมัยสไตล์ Tech)</option>
+            <option value="ibm">IBM Plex Sans Thai (องค์กรที่ปรึกษา)</option>
+            <option value="formal">Sarabun ล้วน (ทางการ / ราชการ / TOR)</option>
+            <option value="serif">Noto Serif Thai (คลาสสิกผู้บริหาร)</option>
+          </select>
+        </div>
+
+        <div class="p-group">
+          <div class="p-label">
+            <span>ขนาดตัวอักษรเนื้อหา (Font Size)</span>
+            <span class="p-val" id="valFontScale">100%</span>
+          </div>
+          <input type="range" class="slider-full" id="rngFontScale" min="80" max="130" step="2" value="100" oninput="setOpt('fontScale', Number(this.value))" />
+        </div>
+
+        <div class="p-group">
+          <div class="p-label">
+            <span>ขนาดชื่อและหัวข้อ (Heading Size)</span>
+            <span class="p-val" id="valHeadScale">100%</span>
+          </div>
+          <input type="range" class="slider-full" id="rngHeadScale" min="82" max="136" step="2" value="100" oninput="setOpt('headingScale', Number(this.value))" />
+        </div>
+
+        <div class="p-group">
+          <div class="p-label">
+            <span>ระยะห่างบรรทัดและช่องไฟ (Spacing)</span>
+            <span class="p-val" id="valGapScale">100%</span>
+          </div>
+          <input type="range" class="slider-full" id="rngGapScale" min="74" max="136" step="2" value="100" oninput="setOpt('gapScale', Number(this.value))" />
+        </div>
+
+        <button type="button" class="btn" onclick="resetTypography()">↺ รีเซ็ตขนาดฟอนต์และระยะห่างเป็น 100%</button>
+      </div>
+
+      <!-- TAB 3: PROFILE PHOTO & COMPANY LOGO SIZING -->
+      <div id="stab-media" style="display:none;flex-direction:column;gap:11px;">
+        <div class="p-group">
+          <div class="p-label"><span>📷 รูปโปรไฟล์ (Profile Photo)</span></div>
+          <div style="display:flex;gap:6px;">
+            <button type="button" class="btn btn-primary" style="flex:1;" onclick="document.getElementById('photoInput').click()">อัปโหลดรูปโปรไฟล์</button>
+            <button type="button" class="btn" id="btnClearPhoto" onclick="clearPhoto()">ลบรูป</button>
+          </div>
+
+          <div class="p-label" style="margin-top:4px;"><span>ทรงกรอบรูป</span></div>
+          <div class="seg-row" id="shapeGroup">
+            <button type="button" class="seg-btn selected" data-val="circle" onclick="setOpt('photoShape','circle')">วงกลม</button>
+            <button type="button" class="seg-btn" data-val="rounded" onclick="setOpt('photoShape','rounded')">มุมมน</button>
+            <button type="button" class="seg-btn" data-val="portrait" onclick="setOpt('photoShape','portrait')">สี่เหลี่ยม</button>
+            <button type="button" class="seg-btn" data-val="hidden" onclick="setOpt('photoShape','hidden')">ซ่อน</button>
+          </div>
+
+          <div class="p-label" style="margin-top:4px;">
+            <span>ขนาดรูปโปรไฟล์</span>
+            <span class="p-val" id="valPhotoSize">82 px</span>
+          </div>
+          <input type="range" class="slider-full" id="rngPhotoSize" min="54" max="145" step="2" value="82" oninput="setOpt('photoSize', Number(this.value))" />
+
+          <div class="p-label">
+            <span>ซูมขยายภาพ (Zoom)</span>
+            <span class="p-val" id="valPhotoZoom">100%</span>
+          </div>
+          <input type="range" class="slider-full" id="rngPhotoZoom" min="100" max="180" step="2" value="100" oninput="setOpt('photoZoom', Number(this.value))" />
+
+          <div class="p-label">
+            <span>เลื่อนระดับใบหน้า (ขึ้น–ลง)</span>
+            <span class="p-val" id="valPhotoPos">20%</span>
+          </div>
+          <input type="range" class="slider-full" id="rngPhotoPos" min="0" max="100" step="2" value="20" oninput="setOpt('photoPos', Number(this.value))" />
+        </div>
+
+        <div class="p-group">
+          <div class="p-label"><span>🏢 โลโก้บริษัท (Company Logo)</span></div>
+          <div style="display:flex;gap:6px;">
+            <button type="button" class="btn btn-primary" style="flex:1;" onclick="document.getElementById('logoInput').click()">อัปโหลดโลโก้บริษัท</button>
+            <button type="button" class="btn" id="btnClearLogo" onclick="clearLogo()">ลบโลโก้</button>
+          </div>
+
+          <div class="p-label" style="margin-top:4px;">
+            <span>ขนาดความสูงโลโก้</span>
+            <span class="p-val" id="valLogoSize">40 px</span>
+          </div>
+          <input type="range" class="slider-full" id="rngLogoSize" min="22" max="92" step="2" value="40" oninput="setOpt('logoSize', Number(this.value))" />
+
+          <div class="p-label" style="margin-top:4px;"><span>พื้นหลังโลโก้</span></div>
+          <div class="seg-row" id="logoBgGroup">
+            <button type="button" class="seg-btn selected" data-val="white" onclick="setOpt('logoBg','white')">กล่องสีขาว</button>
+            <button type="button" class="seg-btn" data-val="transparent" onclick="setOpt('logoBg','transparent')">โปร่งใส</button>
+          </div>
+        </div>
+      </div>
+
+      <!-- TAB 4: SECTIONS CUSTOMIZER, REORDERING, MULTI-PAGE ASSIGNMENT & DISPLAY FORMATS -->
+      <div id="stab-sections" style="display:none;flex-direction:column;gap:11px;">
+        <div class="p-group">
+          <div class="p-label"><span>รูปแบบการแสดงเนื้อหาในฟอร์ม</span></div>
+          <div style="display:flex;flex-direction:column;gap:6px;">
+            <label style="font-size:11px;color:#94a3b8;">หมวดทักษะ (Skills)</label>
+            <div class="seg-row" id="skillsStyleGroup">
+              <button type="button" class="seg-btn selected" data-val="tags" onclick="setOpt('skillsStyle','tags')">ป้าย Tag</button>
+              <button type="button" class="seg-btn" data-val="table" onclick="setOpt('skillsStyle','table')">ตารางจับคู่</button>
+              <button type="button" class="seg-btn" data-val="compact" onclick="setOpt('skillsStyle','compact')">รายการย่อ</button>
+            </div>
+
+            <label style="font-size:11px;color:#94a3b8;margin-top:3px;">ประสบการณ์ทำงาน (Experience)</label>
+            <div class="seg-row" id="expStyleGroup">
+              <button type="button" class="seg-btn selected" data-val="timeline" onclick="setOpt('expStyle','timeline')">ไทม์ไลน์</button>
+              <button type="button" class="seg-btn" data-val="cards" onclick="setOpt('expStyle','cards')">กรอบการ์ด</button>
+              <button type="button" class="seg-btn" data-val="classic" onclick="setOpt('expStyle','classic')">เรียบทางการ</button>
+            </div>
+
+            <label style="font-size:11px;color:#94a3b8;margin-top:3px;">ขอบเขตความเชี่ยวชาญ (Capabilities)</label>
+            <div class="seg-row" id="capStyleGroup">
+              <button type="button" class="seg-btn selected" data-val="grid" onclick="setOpt('capStyle','grid')">การ์ด 2 คอลัมน์</button>
+              <button type="button" class="seg-btn" data-val="list" onclick="setOpt('capStyle','list')">รายการย่อย</button>
+            </div>
+          </div>
+        </div>
+
+        <div class="p-group">
+          <div class="p-label">
+            <span>หัวข้อที่แสดงบนฟอร์ม (แก้ชื่อ/ย้ายหน้าได้)</span>
+          </div>
+          <div class="sec-mgr-list" id="secMgrList"></div>
+          <button type="button" class="btn btn-primary" onclick="openCustomSectionModal()">➕ เพิ่มหัวข้อกำหนดเองใหม่</button>
+
+          <div style="display:flex;gap:12px;margin-top:4px;padding-top:6px;border-top:1px solid rgba(255,255,255,0.08);">
+            <label style="display:inline-flex;align-items:center;gap:5px;cursor:pointer;">
+              <input type="checkbox" id="chkShowFax" checked onchange="setOpt('showFax', this.checked)" style="accent-color:#0ea5e9;" />
+              <span>แสดงช่องโทรสาร</span>
+            </label>
+            <label style="display:inline-flex;align-items:center;gap:5px;cursor:pointer;">
+              <input type="checkbox" id="chkShowFooter" checked onchange="setOpt('showFooter', this.checked)" style="accent-color:#0ea5e9;" />
+              <span>แสดงส่วนท้าย</span>
+            </label>
+          </div>
+        </div>
+      </div>
+    </div>
+
+    <!-- Sticky Bottom Export Bar -->
+    <div class="panel-bottom">
+      <button type="button" class="btn btn-docx" onclick="exportToDocx()">📥 Export Word (.docx)</button>
+      <button type="button" class="btn btn-primary" onclick="window.print()">🖨️ พิมพ์ / บันทึก PDF</button>
+    </div>
+  </aside>
+
+  <!-- ==================== MAIN MULTI-PAGE A4 CANVAS ==================== -->
+  <div class="canvas-area">
+    <div class="pages-stack" id="pagesStack"></div>
+  </div>
+
+  <!-- ==================== MODAL 1: SMART PASTE & FORM EDITOR ==================== -->
+  <div class="modal-backdrop" id="dataModal" onclick="if(event.target===this)closeModal()">
+    <div class="modal-card">
+      <div class="modal-header">
+        <div class="modal-tabs">
+          <button type="button" class="modal-tab active" id="tabBtnPaste" onclick="switchModalTab('paste')">📋 วางข้อความชุดเดียว (Smart Auto-Fill)</button>
+          <button type="button" class="modal-tab" id="tabBtnForm" onclick="switchModalTab('form')">📝 แก้ไขข้อมูลรายช่อง (Form Editor)</button>
+        </div>
+        <button type="button" class="btn" onclick="closeModal()">✕ ปิด</button>
+      </div>
+
+      <div class="modal-body" id="tabPaste">
+        <div style="display:flex;justify-content:space-between;align-items:center;flex-wrap:wrap;gap:8px;margin-bottom:10px;">
+          <p style="color:#cbd5e1;font-size:12.5px;">
+            วางข้อความประวัติ/เรซูเม่ชุดเดียวลงในช่องด้านล่าง ระบบจะแยกข้อมูลกรอกลงทุกหมวดของ Template อัตโนมัติ และกด <strong>Export Word (.docx)</strong> หรือ <strong>บันทึก PDF</strong> ได้ทันที
+          </p>
+          <button type="button" class="btn" onclick="fillSampleText()">📄 โหลดข้อความตัวอย่าง</button>
+        </div>
+        <textarea id="rawPasteInput" class="paste-textarea" placeholder="วางข้อความทั้งหมดที่นี่ชุดเดียวได้เลยครับ..."></textarea>
+        <div style="margin-top:12px;display:flex;flex-wrap:wrap;gap:14px 20px;align-items:center;color:#cbd5e1;font-size:12.5px;">
+          <label style="display:inline-flex;align-items:center;gap:6px;cursor:pointer;">
+            <input type="checkbox" id="chkAutoPolish" checked style="accent-color:#0ea5e9;" />
+            <span>ปรับสำนวนสำหรับส่งลูกค้า &amp; สร้างบทสรุปความเชี่ยวชาญอัตโนมัติหากไม่มีในข้อความ</span>
+          </label>
+          <label style="display:inline-flex;align-items:center;gap:6px;cursor:pointer;color:#7dd3fc;font-weight:600;">
+            <input type="checkbox" id="chkSaveAsNewPerson" checked style="accent-color:#10b981;" />
+            <span>➕ สร้างเป็นโปรไฟล์คนใหม่และบันทึกเข้าคลังรายชื่ออัตโนมัติ (ไม่ทับคนเดิม)</span>
+          </label>
+          <label style="display:inline-flex;align-items:center;gap:6px;">
+            <span>ภาษาหัวข้อเอกสาร:</span>
+            <select id="selParseLang" style="background:#020617;color:#f8fafc;border:1px solid #334155;border-radius:5px;padding:4px 8px;">
+              <option value="auto">ตรวจจับอัตโนมัติ</option>
+              <option value="th">ภาษาไทย (TH)</option>
+              <option value="en">ภาษาอังกฤษ (EN)</option>
+            </select>
+          </label>
+        </div>
+      </div>
+
+      <div class="modal-body" id="tabForm" style="display:none;">
+        <div class="form-grid">
+          <div class="form-field"><label>ชื่อ-นามสกุล (Full Name)</label><input type="text" id="fName" /></div>
+          <div class="form-field"><label>ตำแหน่งหลัก (Position / Role)</label><input type="text" id="fRole" /></div>
+          <div class="form-field"><label>ความเชี่ยวชาญรองใต้ชื่อ</label><input type="text" id="fRoleSub" /></div>
+          <div class="form-field"><label>ชื่อบริษัทบรรทัดบน</label><input type="text" id="fCompTop" /></div>
+          <div class="form-field"><label>ชื่อบริษัทบรรทัดรอง</label><input type="text" id="fCompSub" /></div>
+          <div class="form-field"><label>อีเมล (Email)</label><input type="text" id="fEmail" /></div>
+          <div class="form-field"><label>โทรศัพท์ (Tel)</label><input type="text" id="fTel" /></div>
+          <div class="form-field"><label>โทรสาร (Fax)</label><input type="text" id="fFax" /></div>
+          <div class="form-field full"><label>สรุปคุณสมบัติและความเชี่ยวชาญ (Summary)</label><textarea id="fSummary"></textarea></div>
+          <div class="form-field full"><label>ขอบเขตความเชี่ยวชาญ (บรรทัดละ 1 หัวข้อ: หัวข้อ : คำอธิบาย)</label><textarea id="fCaps"></textarea></div>
+          <div class="form-field full"><label>ทักษะทางเทคนิค (บรรทัดละ 1 หมวด: หมวดหมู่ : ทักษะ1, ทักษะ2)</label><textarea id="fSkills"></textarea></div>
+          <div class="form-field full"><label>ประสบการณ์ทำงาน (คั่นแต่ละที่ด้วยบรรทัดว่าง)</label><textarea id="fExp" style="min-height:120px;"></textarea></div>
+          <div class="form-field"><label>ประกาศนียบัตร/การอบรม (ชื่อ | หน่วยงาน)</label><textarea id="fCerts" style="min-height:90px;"></textarea></div>
+          <div class="form-field"><label>ประวัติการศึกษา (วุฒิ | คณะ)</label><textarea id="fEdu" style="min-height:90px;"></textarea></div>
+        </div>
+      </div>
+
+      <div class="modal-footer">
+        <div style="display:flex;gap:8px;">
+          <button type="button" class="btn" onclick="resetDefaultData()">↺ คืนค่าเริ่มต้น</button>
+          <button type="button" class="btn btn-docx" onclick="exportFromModalDocx()">📥 Export Word (.docx) ทันที</button>
+        </div>
+        <div style="display:flex;gap:8px;">
+          <button type="button" class="btn btn-magic" style="grid-column:auto;" id="btnApplyPaste" onclick="applySmartPaste()">⚡ แยกข้อมูลและกรอกลง Template</button>
+          <button type="button" class="btn btn-primary" id="btnApplyForm" style="display:none;" onclick="applyFormChanges()">💾 บันทึกลง Template</button>
+        </div>
+      </div>
+    </div>
+  </div>
+
+  <!-- ==================== MODAL 2: ADD / EDIT CUSTOM SECTION ==================== -->
+  <div class="modal-backdrop" id="customSecModal" onclick="if(event.target===this)closeCustomSecModal()">
+    <div class="modal-card" style="max-width:560px;">
+      <div class="modal-header">
+        <strong style="font-size:14px;">➕ เพิ่ม / แก้ไขหัวข้อกำหนดเองบนฟอร์ม</strong>
+        <button type="button" class="btn" onclick="closeCustomSecModal()">✕ ปิด</button>
+      </div>
+      <div class="modal-body">
+        <div class="form-grid">
+          <div class="form-field full">
+            <label>ชื่อหัวข้อ (เช่น โครงการอ้างอิง / Project Reference / ทักษะด้านภาษา)</label>
+            <input type="text" id="csTitle" placeholder="ระบุชื่อหัวข้อที่ต้องการแสดง..." />
+          </div>
+          <div class="form-field">
+            <label>ตำแหน่งคอลัมน์</label>
+            <select id="csCol" class="select-dark">
+              <option value="main">คอลัมน์หลัก (กว้าง)</option>
+              <option value="side">แถบข้าง (Sidebar)</option>
+            </select>
+          </div>
+          <div class="form-field">
+            <label>แสดงที่หน้า</label>
+            <select id="csPage" class="select-dark"></select>
+          </div>
+          <div class="form-field full">
+            <label>เนื้อหา (ขึ้นบรรทัดใหม่ด้วย - หากต้องการแสดงเป็นรายการย่อย)</label>
+            <textarea id="csContent" style="min-height:140px;" placeholder="- โครงการติดตั้งระบบ WAF สำหรับสถาบันการเงินชั้นนำ&#10;- โครงการดูแลระบบ EDR จำนวน 1,500 เครื่อง"></textarea>
+          </div>
+        </div>
+      </div>
+      <div class="modal-footer" style="justify-content:flex-end;">
+        <button type="button" class="btn btn-primary" onclick="saveCustomSection()">💾 บันทึกหัวข้อลงฟอร์ม</button>
+      </div>
+    </div>
+  </div>
+
+  <!-- ==================== MODAL 3: TEAM ROSTER & FILE SAVE/OPEN MANAGER ==================== -->
+  <div class="modal-backdrop" id="rosterModal" onclick="if(event.target===this)closeRosterModal()">
+    <div class="modal-card" style="max-width:860px;">
+      <div class="modal-header">
+        <strong style="font-size:14.5px;">👥 คลังรายชื่อบุคลากร &amp; จัดการไฟล์ข้อมูล (Save / Open)</strong>
+        <button type="button" class="btn" onclick="closeRosterModal()">✕ ปิด</button>
+      </div>
+      <div class="modal-body" style="display:flex;flex-direction:column;gap:14px;">
+        <!-- Top File Backup & Quick Actions Bar -->
+        <div style="background:rgba(14,165,233,0.09);border:1px solid rgba(56,189,248,0.28);border-radius:10px;padding:12px 14px;display:flex;flex-wrap:wrap;justify-content:space-between;align-items:center;gap:10px;">
+          <div>
+            <div style="font-weight:700;font-size:13px;color:#e0f2fe;">💾 บันทึกเป็นไฟล์เก็บไว้ในคอมพิวเตอร์ / แชร์ให้ทีมงาน</div>
+            <div style="font-size:11.8px;color:#94a3b8;margin-top:2px;">ไฟล์ <code>.json</code> จะเก็บครบทั้งข้อความ รูปโปรไฟล์ โลโก้ สี ฟอนต์ และการจัดหน้า เปิดกลับมาแก้ไขต่อได้ตลอดเวลา</div>
+          </div>
+          <div style="display:flex;flex-wrap:wrap;gap:7px;">
+            <button type="button" class="btn btn-primary" onclick="exportCurrentPersonJson()">💾 Save คนปัจจุบัน (.json)</button>
+            <button type="button" class="btn btn-docx" onclick="exportAllRosterJson()">📦 Save รวมทุกคนในไฟล์เดียว (.json)</button>
+            <button type="button" class="btn btn-magic" style="grid-column:auto;padding:7px 12px;" onclick="document.getElementById('jsonFileInput').click()">📂 เปิดไฟล์ที่ Save ไว้ (.json)</button>
+          </div>
+        </div>
+
+        <!-- Search + Current Save Controls -->
+        <div style="display:flex;flex-wrap:wrap;gap:8px;align-items:center;">
+          <input type="text" id="modalRosterSearch" class="input-dark" style="flex:1;min-width:220px;padding:8px 12px;" placeholder="🔍 ค้นหาชื่อ, ตำแหน่ง, บริษัท หรือทักษะ (เช่น Cloudflare, F5, CrowdStrike)..." oninput="renderRosterLists()" />
+          <button type="button" class="btn btn-primary" onclick="saveCurrentToRoster(false)">💾 บันทึกคนปัจจุบันเข้าคลัง</button>
+          <button type="button" class="btn" onclick="saveCurrentToRoster(true)">➕ บันทึกแยกเป็นคนใหม่</button>
+          <button type="button" class="btn" onclick="startNewPersonPrompt();closeRosterModal();">✨ เริ่มสร้างโปรไฟล์คนถัดไป</button>
+        </div>
+
+        <div id="modalRosterList" style="display:grid;grid-template-columns:repeat(auto-fill, minmax(360px, 1fr));gap:10px;"></div>
+      </div>
+    </div>
+  </div>
+
+  <div class="toast" id="toastMsg"></div>
+
+  <script>
+    // ============================================================================
+// PERSONNEL QUALIFICATION PROFILE STUDIO V3 — CORE ENGINE (Parser + DOCX + Defaults)
+// ============================================================================
+
+const SAMPLE_RAW_TH = [
+  "ข้อมูลส่วนบุคคล",
+  "",
+  "ชื่อสกุล:\t\txxxxxx xxxxxxxx ",
+  "ตำแหน่ง:\t\tTechnical Engineer",
+  "อีเมล์:\t\txxxxxxxx @baycoms.com",
+  "โทรศัพท์:  \t0 xxxxxxxx",
+  "โทรสาร:\t\t0 xxxxxxxx",
+  "",
+  "การศึกษา",
+  "•\tปริญญาตรี คณะวิทยาศาสตร์ สาขา ความมั่นคงปลอดภัยไซเบอร์",
+  "•\tปริญญาตรี คณะการจัดการ สาขา โรงแรมและรีสอร์ท",
+  "ทักษะ",
+  "•\tWAF\t \t  \t: F5 (รวม Load Balancing), Akamai, Cloudflare",
+  "•\tEndpoint Security\t: SentinelOne, CrowdStrike, Kaspersky",
+  "•\tOS & Virtualization \t: VMware",
+  "",
+  "ประกาศนียบัตร",
+  "•\tCertified Website Security Standards 1.0 (NCSA)",
+  "•\tCertified Cybersecurity Foundation Course (NCSA)",
+  "•\tCertified Introduction to Cybersecurity (Cisco Networking Academy)",
+  "การอบรม",
+  "•\tCertification ACF Cyber Security Training (APAC Cybersecurity Fund)",
+  "",
+  "ประสบการณ์ทำงานและหน้าที่ความรับผิดชอบ",
+  "กรกฎาคม 2569  – ปัจจุบัน          Bay Computing   Nonthaburi, THA",
+  "Cybersecurity Engineer",
+  "-\tดูแลระบบและมอนิเตอร์ความมั่นคงปลอดภัยบนแพลตฟอร์ม Cloudflare ให้แก่ลูกค้าองค์กร",
+  "",
+  "มีนาคม 2569  – กรกฎาคม 2569          BMSP",
+  "Cybersecurity Engineer",
+  "-\tติดตั้งระบบ EDR ให้กับลูกค้าพร้อมซัพพอร์ตการปรับ Policy กับลูกค้า",
+  "-\tดูแลและมอนิเตอร์ระบบ Web Application Firewall (WAF) ด้วย Akamai และ F5 พร้อมปรับจูน Policy",
+  "",
+  "ตุลาคม 2568 – มีนาคม 2569       Advanced Info Service (AIS)",
+  "IT Support",
+  "-\tวิเคราะห์และแก้ไขปัญหาเบื้องต้นเกี่ยวกับระบบคอมพิวเตอร์ให้ผู้ใช้งาน"
+].join("\n");
+
+const LABELS = {
+  th: {
+    personalInfo: "ข้อมูลบุคลากร",
+    name: "ชื่อ-นามสกุล",
+    role: "ตำแหน่ง",
+    email: "อีเมล",
+    tel: "โทรศัพท์",
+    fax: "โทรสาร",
+    company: "สังกัด",
+    summary: "สรุปคุณสมบัติและความเชี่ยวชาญ",
+    capabilities: "ขอบเขตงานที่เชี่ยวชาญสำหรับดูแลลูกค้า",
+    experience: "ประสบการณ์ทำงานและหน้าที่ความรับผิดชอบ",
+    skills: "ทักษะและความเชี่ยวชาญทางเทคนิค",
+    certs: "ประกาศนียบัตรและการฝึกอบรม",
+    education: "ประวัติการศึกษา",
+    pageLabel: "แผ่นที่"
+  },
+  en: {
+    personalInfo: "Personnel Information",
+    name: "Full Name",
+    role: "Position",
+    email: "Email",
+    tel: "Tel",
+    fax: "Fax",
+    company: "Organization",
+    summary: "Executive Summary",
+    capabilities: "Key Client Delivery Capabilities",
+    experience: "Professional Experience",
+    skills: "Technical Skills & Competencies",
+    certs: "Certifications & Training",
+    education: "Education",
+    pageLabel: "Page"
+  }
+};
+
+function createDefaultSectionConfigs(lang) {
+  const L = LABELS[lang] || LABELS.th;
+  return [
+    { id: "summary",      type: "builtin", column: "main", visible: true, page: 1, titleTH: LABELS.th.summary,      titleEN: LABELS.en.summary,      customTitle: "" },
+    { id: "capabilities", type: "builtin", column: "main", visible: true, page: 1, titleTH: LABELS.th.capabilities, titleEN: LABELS.en.capabilities, customTitle: "" },
+    { id: "experience",   type: "builtin", column: "main", visible: true, page: 1, titleTH: LABELS.th.experience,   titleEN: LABELS.en.experience,   customTitle: "" },
+    { id: "skills",       type: "builtin", column: "side", visible: true, page: 1, titleTH: LABELS.th.skills,       titleEN: LABELS.en.skills,       customTitle: "" },
+    { id: "certs",        type: "builtin", column: "side", visible: true, page: 1, titleTH: LABELS.th.certs,        titleEN: LABELS.en.certs,        customTitle: "" },
+    { id: "education",    type: "builtin", column: "side", visible: true, page: 1, titleTH: LABELS.th.education,    titleEN: LABELS.en.education,    customTitle: "" }
+  ];
+}
+
+const DEFAULT_DATA_TH = {
+  lang: "th",
+  docBadge: "เอกสารแนะนำคุณสมบัติบุคลากร • Personnel Qualification Profile",
+  name: "xxxxxx xxxxxxxx",
+  role: "Technical Engineer",
+  roleSub: "Cybersecurity Specialist (WAF & Endpoint Security)",
+  companyTop: "BAY COMPUTING PCL",
+  companySub: "บริษัท เบย์ คอมพิวติ้ง จำกัด (มหาชน)",
+  email: "xxxxxxxx@baycoms.com",
+  tel: "0 xxxxxxxx",
+  fax: "0 xxxxxxxx",
+  summary: "วิศวกรด้านความมั่นคงปลอดภัยไซเบอร์ (Technical / Cybersecurity Engineer) ที่มีประสบการณ์ปฏิบัติงานจริงด้านการติดตั้ง ตั้งค่าระบบ เฝ้าระวังเหตุการณ์ผิดปกติ และปรับจูนนโยบายความปลอดภัย (Security Policy Tuning) ให้แก่ลูกค้าองค์กร เชี่ยวชาญเฉพาะทางด้านระบบป้องกันเว็บแอปพลิเคชัน Web Application Firewall (Cloudflare, F5 WAF พร้อมระบบ Load Balancing และ Akamai) และโซลูชันป้องกันภัยคุกคามระดับอุปกรณ์ปลายทาง Endpoint Detection & Response (CrowdStrike, SentinelOne และ Kaspersky) สำเร็จการศึกษาระดับปริญญาตรีสาขาความมั่นคงปลอดภัยไซเบอร์โดยตรง สามารถประสานงานและส่งมอบงานเชิงเทคนิคให้แก่ลูกค้าได้อย่างเป็นระบบและตามมาตรฐานวิชาชีพ",
+  capabilities: [
+    { title: "WAF & Edge Security Operations", desc: "ดูแล เฝ้าระวัง และปรับจูน Security Policy บน Cloudflare, F5 (WAF / Load Balancing) และ Akamai" },
+    { title: "Enterprise EDR Deployment", desc: "ติดตั้ง ตั้งค่าระบบ และปรับแต่งนโยบายป้องกันอุปกรณ์ปลายทางด้วย CrowdStrike, SentinelOne และ Kaspersky" },
+    { title: "Security Monitoring & Response", desc: "ติดตามเฝ้าระวังภัยคุกคาม วิเคราะห์เหตุการณ์เบื้องต้นตามหลัก Incident Response และมาตรฐานความปลอดภัยเว็บ" },
+    { title: "Client Technical Support", desc: "ให้คำปรึกษาเชิงเทคนิค แก้ไขปัญหาหน้างาน และสนับสนุนการปรับปรุงนโยบายให้สอดคล้องกับระบบของลูกค้า" }
+  ],
+  experiences: [
+    {
+      role: "Cybersecurity Engineer",
+      period: "กรกฎาคม 2569 – ปัจจุบัน",
+      company: "บริษัท เบย์ คอมพิวติ้ง จำกัด (มหาชน) (Bay Computing PCL) — นนทบุรี",
+      bullets: [
+        "บริหารจัดการ ดูแลระบบ และเฝ้าระวังความมั่นคงปลอดภัย (Security Monitoring) บนแพลตฟอร์ม Cloudflare ให้แก่ระบบงานสำคัญของลูกค้าองค์กรอย่างต่อเนื่อง"
+      ]
+    },
+    {
+      role: "Cybersecurity Engineer",
+      period: "มีนาคม 2569 – กรกฎาคม 2569",
+      company: "BMSP (Bangkok MSP Co., Ltd.)",
+      bullets: [
+        "ดำเนินการติดตั้งและตั้งค่าระบบป้องกันอุปกรณ์ปลายทาง (EDR) ให้แก่ลูกค้าองค์กร พร้อมให้การสนับสนุนเชิงเทคนิคและร่วมปรับจูนนโยบายความปลอดภัย (Policy Tuning) ให้เหมาะสมกับการใช้งานจริง",
+        "ดูแล เฝ้าระวัง และปรับจูนนโยบายของระบบ Web Application Firewall (WAF) ด้วยโซลูชัน Akamai และ F5 เพื่อป้องกันและลดความเสี่ยงจากภัยคุกคามทางเว็บแอปพลิเคชัน"
+      ]
+    },
+    {
+      role: "IT Support",
+      period: "ตุลาคม 2568 – มีนาคม 2569",
+      company: "บริษัท แอดวานซ์ อินโฟร์ เซอร์วิส จำกัด (มหาชน) — Advanced Info Service (AIS)",
+      bullets: [
+        "วิเคราะห์ วินิจฉัย และแก้ไขปัญหาทางเทคนิคเบื้องต้นด้านระบบคอมพิวเตอร์ ฮาร์ดแวร์ และซอฟต์แวร์ เพื่อให้การปฏิบัติงานของผู้ใช้งานในองค์กรเป็นไปอย่างราบรื่น"
+      ]
+    }
+  ],
+  skills: [
+    { category: "Web Security, WAF & Load Balancing", items: ["F5 WAF & LB", "Akamai", "Cloudflare"], primary: true },
+    { category: "Endpoint Security (EDR / EPP)", items: ["CrowdStrike", "SentinelOne", "Kaspersky"], primary: true },
+    { category: "OS, Virtualization & Network", items: ["VMware", "TCP/IP", "OSI Model"], primary: false },
+    { category: "Cybersecurity Foundations", items: ["Policy Tuning", "Incident Response", "Web Security Standards", "Phishing & Social Eng."], primary: false }
+  ],
+  certs: [
+    { name: "Certified Website Security Standards 1.0", issuer: "สกมช. (NCSA)" },
+    { name: "Certified Cybersecurity Foundation Course", issuer: "สกมช. (NCSA)" },
+    { name: "Certified Introduction to Cybersecurity", issuer: "Cisco Networking Academy" },
+    { name: "ACF Cyber Security Training Certification", issuer: "APAC Cybersecurity Fund (การฝึกอบรม)" }
+  ],
+  education: [
+    { degree: "ปริญญาตรี สาขาความมั่นคงปลอดภัยไซเบอร์", faculty: "คณะวิทยาศาสตร์" },
+    { degree: "ปริญญาตรี สาขาโรงแรมและรีสอร์ท", faculty: "คณะการจัดการ" }
+  ],
+  customSections: [],
+  footerLeft: "เอกสารข้อมูลคุณสมบัติบุคลากรสำหรับนำเสนอลูกค้า (Confidential — For Client Proposal Use Only)",
+  footerRight: "Bay Computing Public Company Limited"
+};
+
+const DEFAULT_DATA_EN = {
+  lang: "en",
+  docBadge: "Personnel Qualification Profile",
+  name: "xxxxxx xxxxxxxx",
+  role: "Technical Engineer",
+  roleSub: "Cybersecurity Specialist (WAF & Endpoint Security)",
+  companyTop: "BAY COMPUTING PCL",
+  companySub: "Cybersecurity & Solution Delivery",
+  email: "xxxxxxxx@baycoms.com",
+  tel: "0 xxxxxxxx",
+  fax: "0 xxxxxxxx",
+  summary: "Hands-on Technical & Cybersecurity Engineer with practical experience in enterprise security deployment, system configuration, continuous monitoring, and policy optimization. Specializes in Web Application Firewall (WAF) & Load Balancing platforms (Cloudflare, F5, and Akamai) alongside industry-leading Endpoint Detection & Response (EDR) solutions (CrowdStrike, SentinelOne, and Kaspersky). Holds a Bachelor of Science in Cybersecurity and delivers responsive, standards-driven technical implementation and operational support for enterprise client environments.",
+  capabilities: [
+    { title: "WAF & Edge Security Operations", desc: "Administration, traffic monitoring, and WAF rule/policy tuning across Cloudflare, F5 (WAF/LB), and Akamai." },
+    { title: "Enterprise EDR Implementation", desc: "End-to-end deployment and custom policy configuration using CrowdStrike, SentinelOne, and Kaspersky." },
+    { title: "Security Monitoring & Hygiene", desc: "Proactive security event monitoring aligned with incident response principles and website security standards." },
+    { title: "Client Advisory & Support", desc: "Collaborative policy fine-tuning, operational troubleshooting, and technical support tailored to client infrastructure." }
+  ],
+  experiences: [
+    {
+      role: "Cybersecurity Engineer",
+      period: "July 2026 – Present",
+      company: "Bay Computing Public Company Limited — Nonthaburi, Thailand",
+      bullets: [
+        "Administer, monitor, and maintain enterprise security configurations on the Cloudflare platform, ensuring continuous web protection and service availability for client systems."
+      ]
+    },
+    {
+      role: "Cybersecurity Engineer",
+      period: "March 2026 – July 2026",
+      company: "BMSP (Bangkok MSP Co., Ltd.)",
+      bullets: [
+        "Implemented and configured enterprise Endpoint Detection & Response (EDR) solutions for clients, providing dedicated technical support and customizing security policies to fit operational requirements.",
+        "Monitored security events and fine-tuned Web Application Firewall (WAF) policies across Akamai and F5 platforms to mitigate application-layer threats."
+      ]
+    },
+    {
+      role: "IT Support",
+      period: "October 2025 – March 2026",
+      company: "Advanced Info Service Public Company Limited (AIS)",
+      bullets: [
+        "Diagnosed and resolved first-level computer hardware, software, and endpoint issues to maintain reliable day-to-day operations for enterprise users."
+      ]
+    }
+  ],
+  skills: [
+    { category: "Web Security, WAF & Load Balancing", items: ["F5 WAF & LB", "Akamai", "Cloudflare"], primary: true },
+    { category: "Endpoint Security (EDR / EPP)", items: ["CrowdStrike", "SentinelOne", "Kaspersky"], primary: true },
+    { category: "OS, Virtualization & Network", items: ["VMware", "TCP/IP", "OSI Model"], primary: false },
+    { category: "Security Operations & Standards", items: ["Policy Tuning", "Incident Response", "Web Security Standards", "Phishing & Social Eng."], primary: false }
+  ],
+  certs: [
+    { name: "Certified Website Security Standards 1.0", issuer: "NCSA Thailand" },
+    { name: "Certified Cybersecurity Foundation Course", issuer: "NCSA Thailand" },
+    { name: "Certified Introduction to Cybersecurity", issuer: "Cisco Networking Academy" },
+    { name: "ACF Cyber Security Training Certification", issuer: "APAC Cybersecurity Fund (Training)" }
+  ],
+  education: [
+    { degree: "B.Sc. in Cybersecurity", faculty: "Faculty of Science" },
+    { degree: "Bachelor's Degree in Hotel & Resort Management", faculty: "Faculty of Management" }
+  ],
+  customSections: [],
+  footerLeft: "Confidential — Personnel Qualification Profile for Client Proposal",
+  footerRight: "Bay Computing Public Company Limited"
+};
+
+// ============================================================================
+// 1. SMART ONE-PASTE TEXT PARSER
+// ============================================================================
+function fixCommonTypos(str) {
+  return str
+    .replace(/วิทยาศตร์/g, "วิทยาศาสตร์")
+    .replace(/เว็ปแอปพิเคชั่นไฟวอลล์/g, "Web Application Firewall (WAF)")
+    .replace(/เว็ปแอปพลิเคชันไฟร์วอลล์/g, "Web Application Firewall (WAF)")
+    .replace(/กรกฏาคม/g, "กรกฎาคม")
+    .replace(/\bSentinel\s+One\b/gi, "SentinelOne")
+    .replace(/\bakamai\b/g, "Akamai")
+    .replace(/\b265(\d)\b/g, "256$1");
+}
+
+function parseSmartProfileText(rawText, options = {}) {
+  const autoPolish = options.autoPolish !== false;
+  const forceLang = options.lang || "auto";
+
+  const cleanedText = fixCommonTypos(rawText.replace(/\r\n/g, "\n").replace(/\t/g, "  "));
+  const rawLines = cleanedText.split("\n").map(l => l.trim());
+
+  const thaiChars = (cleanedText.match(/[\u0E00-\u0E7F]/g) || []).length;
+  const engChars = (cleanedText.match(/[A-Za-z]/g) || []).length;
+  const lang = forceLang === "auto" ? (thaiChars >= engChars * 0.25 ? "th" : "en") : forceLang;
+
+  const result = {
+    lang,
+    docBadge: lang === "th"
+      ? "เอกสารแนะนำคุณสมบัติบุคลากร • Personnel Qualification Profile"
+      : "Personnel Qualification Profile",
+    name: "",
+    role: "",
+    roleSub: "",
+    companyTop: "",
+    companySub: "",
+    email: "",
+    tel: "",
+    fax: "",
+    summary: "",
+    capabilities: [],
+    experiences: [],
+    skills: [],
+    certs: [],
+    education: [],
+    customSections: [],
+    footerLeft: lang === "th"
+      ? "เอกสารข้อมูลคุณสมบัติบุคลากรสำหรับนำเสนอลูกค้า (Confidential — For Client Proposal Use Only)"
+      : "Confidential — Personnel Qualification Profile for Client Proposal",
+    footerRight: ""
+  };
+
+  function detectSectionHeader(line) {
+    const plain = line.replace(/^[\d.)•\-*#\s]+/, "").replace(/[:：]\s*$/, "").trim();
+    if (!plain || plain.length > 65) return null;
+    if (/^(ข้อมูลส่วนบุคคล|ประวัติส่วนตัว|ข้อมูลติดต่อ|ข้อมูลทั่วไป|personal\s*(info|information|details|profile)|contact(\s*info|\s*information)?)$/i.test(plain)) return "personal";
+    if (/^(สรุปคุณสมบัติ.*|ข้อมูลสรุป.*|สรุปประวัติ.*|แนะนำตัว|professional\s*summary(\s*experience)?|executive\s*summary|summary|profile\s*summary|about\s*me|objective)$/i.test(plain)) return "summary";
+    if (/^(การศึกษา|ประวัติการศึกษา|วุฒิการศึกษา|คุณวุฒิการศึกษา|education(\s*background)?|academic.*)$/i.test(plain)) return "education";
+    if (/^(ทักษะ|ทักษะทางเทคนิค|ทักษะและความสามารถ|ความเชี่ยวชาญ|ความสามารถ.*|technical\s*skills|core\s*skills|skills|key\s*skills|technologies)$/i.test(plain)) return "skills";
+    if (/^(basic\s*technical\s*skills|ทักษะพื้นฐาน.*|foundational\s*skills|other\s*skills|additional\s*skills)$/i.test(plain)) return "basic_skills";
+    if (/^(ประกาศนียบัตร|ใบรับรอง.*|วุฒิบัตร|ใบประกอบวิชาชีพ|certifications?|certificates?|licenses?\s*&?\s*certifications?)$/i.test(plain)) return "certs";
+    if (/^(การอบรม|ประวัติการอบรม|การฝึกอบรม|หลักสูตรอบรม|trainings?|courses?|professional\s*training)$/i.test(plain)) return "training";
+    if (/^(ประสบการณ์ทำงาน.*|ประวัติการทำงาน.*|ประสบการณ์วิชาชีพ.*|work\s*experience|professional\s*experience|experience|employment\s*history)$/i.test(plain)) return "experience";
+    if (/^(ขอบเขตงาน.*|ผลงานเด่น|โครงการสำคัญ|โปรเจกต์.*|key\s*capabilities|core\s*competencies|capabilities|selected\s*projects|projects)$/i.test(plain)) return "capabilities";
+    return null;
+  }
+
+  const sections = { personal: [], summary: [], education: [], skills: [], basic_skills: [], certs: [], training: [], experience: [], capabilities: [] };
+  let currentSec = "personal";
+  for (const line of rawLines) {
+    if (!line) { sections[currentSec].push(""); continue; }
+    const sec = detectSectionHeader(line);
+    if (sec) { currentSec = sec; continue; }
+    sections[currentSec].push(line);
+  }
+
+  const kvPatterns = [
+    { key: "name", re: /^(?:ชื่อ\s*[-–]?\s*นามสกุล|ชื่อ\s*[-–]?\s*สกุล|ชื่อสกุล|ชื่อ|full\s*name|name)\s*[:：]\s*(.+)$/i },
+    { key: "role", re: /^(?:ตำแหน่งงาน|ตำแหน่ง|บทบาท|position|role|job\s*title|title)\s*[:：]\s*(.+)$/i },
+    { key: "companyTop", re: /^(?:บริษัท|สังกัด|องค์กร|หน่วยงาน|company|organization)\s*[:：]\s*(.+)$/i },
+    { key: "email", re: /^(?:อีเมล์|อีเมล|e-?mail)\s*[:：]\s*(.+)$/i },
+    { key: "tel", re: /^(?:เบอร์โทรศัพท์|โทรศัพท์มือถือ|โทรศัพท์|เบอร์โทร|มือถือ|tel(?:ephone)?|phone|mobile)\s*[:：]\s*(.+)$/i },
+    { key: "fax", re: /^(?:โทรสาร|แฟกซ์|fax)\s*[:：]\s*(.+)$/i }
+  ];
+
+  const remainingPersonal = [];
+  for (const line of sections.personal) {
+    if (!line) continue;
+    let matched = false;
+    for (const { key, re } of kvPatterns) {
+      const m = line.match(re);
+      if (m) {
+        let val = m[1].trim();
+        if (key === "email") val = val.replace(/\s*@\s*/g, "@").replace(/\s+/g, "");
+        result[key] = val;
+        matched = true;
+        break;
+      }
+    }
+    if (!matched) {
+      const emailMatch = line.match(/([a-zA-Z0-9._%+-]+\s*@\s*[a-zA-Z0-9.-]+\.[a-zA-Z]{2,})/);
+      if (emailMatch && !result.email) {
+        result.email = emailMatch[1].replace(/\s+/g, "");
+        matched = true;
+      }
+    }
+    if (!matched) remainingPersonal.push(line);
+  }
+
+  if (!result.name && remainingPersonal.length > 0) {
+    result.name = remainingPersonal[0].replace(/^[•\-*]\s*/, "");
+    if (!result.role && remainingPersonal.length > 1 && remainingPersonal[1].length < 65) {
+      result.role = remainingPersonal[1].replace(/^[•\-*]\s*/, "");
+    }
+  }
+
+  for (const line of sections.education) {
+    const clean = line.replace(/^[•\-*▪◦]\s*/, "").trim();
+    if (!clean) continue;
+    const facMatch = clean.match(/^(.*?)\s+((?:คณะ|มหาวิทยาลัย|สถาบัน|Faculty\s+of|University).*)$/i);
+    if (facMatch && facMatch[1].trim().length >= 4) {
+      let deg = facMatch[1].trim();
+      let fac = facMatch[2].trim();
+      const majorInFac = fac.match(/^(คณะ[^\s]+)\s+(สาขา.*)$/);
+      if (majorInFac) {
+        deg = deg + " " + majorInFac[2].replace(/^สาขา\s*/, "สาขา");
+        fac = majorInFac[1];
+      }
+      result.education.push({ degree: deg, faculty: fac });
+    } else {
+      result.education.push({ degree: clean, faculty: "" });
+    }
+  }
+
+  const looseSkills = [];
+  for (const line of sections.skills) {
+    const clean = line.replace(/^[•\-*▪◦]\s*/, "").trim();
+    if (!clean) continue;
+    const colonIdx = clean.indexOf(":");
+    if (colonIdx > 0 && colonIdx < 42) {
+      const cat = clean.slice(0, colonIdx).trim();
+      const rhs = clean.slice(colonIdx + 1).trim();
+      const items = rhs.split(/[,،;•|]+/).map(s => s.trim()).filter(Boolean);
+      if (items.length) result.skills.push({ category: cat, items, primary: result.skills.length < 2 });
+    } else {
+      clean.split(/[,;•|]+/).map(s => s.trim()).filter(Boolean).forEach(s => looseSkills.push(s));
+    }
+  }
+  if (looseSkills.length) {
+    result.skills.push({ category: lang === "th" ? "ทักษะเฉพาะทาง" : "Core Technical Skills", items: looseSkills, primary: result.skills.length === 0 });
+  }
+
+  if (sections.basic_skills.length) {
+    const joinedBasic = [];
+    for (const line of sections.basic_skills) {
+      const clean = line.replace(/^[•\-*▪◦]\s*/, "").trim();
+      if (!clean || /^cybersecurity\s*\(foundational\)$/i.test(clean)) continue;
+      if (joinedBasic.length > 0 && (/^[a-z(]/.test(clean) || /\([^)]*$/.test(joinedBasic[joinedBasic.length - 1]) || /\b(and|of|in|to|for|with|or)$/i.test(joinedBasic[joinedBasic.length - 1]))) {
+        joinedBasic[joinedBasic.length - 1] += " " + clean;
+      } else {
+        joinedBasic.push(clean);
+      }
+    }
+    const polishedBasic = joinedBasic.map(item => autoPolish ? item.replace(/^(?:basic\s+understanding\s+of|introductory\s+knowledge\s+of|basic\s+knowledge\s+of|awareness\s+of)\s+/i, "").replace(/^./, c => c.toUpperCase()) : item).filter(Boolean);
+    if (polishedBasic.length) {
+      result.skills.push({ category: lang === "th" ? "พื้นฐานความมั่นคงปลอดภัยและเครือข่าย" : "Security & Network Foundations", items: polishedBasic, primary: false });
+    }
+  }
+
+  function parseCertLines(lines, defaultIssuer) {
+    for (const line of lines) {
+      const clean = line.replace(/^[•\-*▪◦]\s*/, "").trim();
+      if (!clean) continue;
+      const parenMatch = clean.match(/^(.*?)\s*\(([^)]+)\)\s*$/);
+      if (parenMatch) {
+        let name = parenMatch[1].trim().replace(/^Certification\s+/i, "");
+        let issuer = parenMatch[2].trim();
+        if (/^cisco\s*academy$/i.test(issuer)) issuer = "Cisco Networking Academy";
+        if (/^ncsa$/i.test(issuer) && lang === "th") issuer = "สกมช. (NCSA)";
+        if (defaultIssuer && !issuer.includes(defaultIssuer)) issuer += " (" + defaultIssuer + ")";
+        result.certs.push({ name, issuer });
+      } else {
+        const dashParts = clean.split(/\s+[—–-]\s+/);
+        if (dashParts.length >= 2) result.certs.push({ name: dashParts[0].trim(), issuer: dashParts.slice(1).join(" - ").trim() });
+        else result.certs.push({ name: clean, issuer: defaultIssuer || "" });
+      }
+    }
+  }
+  parseCertLines(sections.certs, "");
+  parseCertLines(sections.training, lang === "th" ? "การฝึกอบรม" : "Training");
+
+  const monthToken = "(?:มกราคม|กุมภาพันธ์|มีนาคม|เมษายน|พฤษภาคม|มิถุนายน|กรกฎาคม|สิงหาคม|กันยายน|ตุลาคม|พฤศจิกายน|ธันวาคม|ม\\.ค\\.|ก\\.พ\\.|มี\\.ค\\.|เม\\.ย\\.|พ\\.ค\\.|มิ\\.ย\\.|ก\\.ค\\.|ส\\.ค\\.|ก\\.ย\\.|ต\\.ค\\.|พ\\.ย\\.|ธ\\.ค\\.|Jan(?:uary)?|Feb(?:ruary)?|Mar(?:ch)?|Apr(?:il)?|May|Jun(?:e)?|Jul(?:y)?|Aug(?:ust)?|Sep(?:t(?:ember)?)?|Oct(?:ober)?|Nov(?:ember)?|Dec(?:ember)?)";
+  const datePoint = "(?:" + monthToken + "\\s*\\d{2,4}|\\d{1,2}\\/\\d{4}|\\d{4})";
+  const endPoint = "(?:ปัจจุบัน|present|current|now|" + datePoint + ")";
+  const dateRangeRe = new RegExp("(" + datePoint + "\\s*(?:[–—\\-]|ถึง|to)\\s*" + endPoint + ")", "i");
+
+  let curExp = null;
+  for (const rawLine of sections.experience) {
+    const line = rawLine.trim();
+    if (!line) continue;
+    const isBullet = /^[•\-*▪◦]\s*/.test(line);
+    const dm = !isBullet ? line.match(dateRangeRe) : null;
+    if (dm) {
+      if (curExp) result.experiences.push(curExp);
+      const period = dm[1].replace(/\s+/g, " ").replace(/\s*[–—-]\s*/, " – ").trim();
+      const rest = line.replace(dm[0], " ").replace(/^[\s|—–-]+|[\s|—–-]+$/g, "").replace(/\s{2,}/g, " ").trim();
+      curExp = { role: "", period, company: rest, bullets: [] };
+    } else if (isBullet) {
+      const bulletText = line.replace(/^[•\-*▪◦]\s*/, "").trim();
+      if (!curExp) curExp = { role: result.role || "Engineer", period: "", company: "", bullets: [] };
+      if (bulletText) curExp.bullets.push(bulletText);
+    } else {
+      if (!curExp) curExp = { role: line, period: "", company: "", bullets: [] };
+      else if (!curExp.role) curExp.role = line;
+      else if (!curExp.company) curExp.company = line;
+      else if (curExp.bullets.length > 0) curExp.bullets[curExp.bullets.length - 1] += " " + line;
+      else curExp.bullets.push(line);
+    }
+  }
+  if (curExp) result.experiences.push(curExp);
+
+  const allExpText = result.experiences.map(e => e.bullets.join(" ") + " " + e.company).join(" ");
+  if (/\bCloudflare\b/i.test(allExpText)) {
+    const wafGroup = result.skills.find(s => /\bwaf\b|web\s*security/i.test(s.category));
+    if (wafGroup && !wafGroup.items.some(i => /cloudflare/i.test(i))) wafGroup.items.push("Cloudflare");
+  }
+
+  if (!result.companyTop) {
+    if (/@baycoms\.com/i.test(result.email) || result.experiences.some(e => /bay\s*computing/i.test(e.company))) {
+      result.companyTop = "BAY COMPUTING PCL";
+      result.companySub = lang === "th" ? "บริษัท เบย์ คอมพิวติ้ง จำกัด (มหาชน)" : "Cybersecurity & Solution Delivery";
+      result.footerRight = "Bay Computing Public Company Limited";
+    } else if (result.experiences.length > 0 && result.experiences[0].company) {
+      result.companyTop = result.experiences[0].company.split(/[—–(]/)[0].trim();
+      result.companySub = lang === "th" ? "เอกสารแนะนำคุณสมบัติบุคลากร" : "Personnel Qualification Profile";
+      result.footerRight = result.companyTop;
+    } else {
+      result.companyTop = "PERSONNEL PROFILE";
+      result.companySub = lang === "th" ? "เอกสารแนะนำคุณสมบัติ" : "Client Qualification Sheet";
+      result.footerRight = "Confidential Client Profile";
+    }
+  } else {
+    result.footerRight = result.companyTop;
+  }
+
+  if (sections.summary.length) {
+    let sumText = sections.summary.filter(Boolean).join(" ").replace(/\s+/g, " ").trim();
+    if (autoPolish) {
+      sumText = sumText.split(/(?<=[.!?])\s+/).filter(s => !/\b(seeking\s+a\s+role|looking\s+for\s+a\s+position|looking\s+for\s+an?\s+opportunity)\b/i.test(s)).join(" ").trim();
+    }
+    const sumHasThai = /[\u0E00-\u0E7F]/.test(sumText);
+    if (lang === "th" && !sumHasThai && autoPolish) result.summary = synthesizeSummary(result, "th");
+    else result.summary = sumText;
+  } else {
+    result.summary = synthesizeSummary(result, lang);
+  }
+
+  if (!result.role) result.role = (result.experiences[0] && result.experiences[0].role) || "Technical Consultant";
+  result.roleSub = result.skills.slice(0, 2).map(s => s.category).join(" & ") || (lang === "th" ? "ผู้เชี่ยวชาญประจำโครงการ" : "Project Specialist");
+
+  const capLines = sections.capabilities.filter(Boolean);
+  if (capLines.length) {
+    for (const line of capLines) {
+      const clean = line.replace(/^[•\-*▪◦]\s*/, "").trim();
+      const idx = clean.indexOf(":");
+      if (idx > 0) result.capabilities.push({ title: clean.slice(0, idx).trim(), desc: clean.slice(idx + 1).trim() });
+      else result.capabilities.push({ title: clean, desc: "" });
+    }
+  } else {
+    result.capabilities = synthesizeCapabilities(result, lang);
+  }
+
+  return result;
+}
+
+function synthesizeSummary(d, lang) {
+  const skillSummary = d.skills.slice(0, 3).map(s => s.category + " (" + s.items.slice(0, 4).join(", ") + ")").join(", ");
+  const eduFirst = d.education[0] ? d.education[0].degree : "";
+  if (lang === "th") {
+    return "บุคลากรตำแหน่ง " + (d.role || "วิศวกรผู้เชี่ยวชาญ") + " ที่มีประสบการณ์ปฏิบัติงานจริงในการติดตั้ง ตั้งค่าระบบ เฝ้าระวัง และดูแลรักษาความมั่นคงปลอดภัยของระบบให้แก่ลูกค้าองค์กร" + (skillSummary ? " มีความเชี่ยวชาญด้าน " + skillSummary : "") + (eduFirst ? " สำเร็จการศึกษา" + eduFirst : "") + " พร้อมประสานงาน ให้คำปรึกษาเชิงเทคนิค และส่งมอบงานตามมาตรฐานวิชาชีพได้อย่างมีประสิทธิภาพ";
+  }
+  return "Experienced " + (d.role || "Technical Specialist") + " with hands-on expertise in system implementation, configuration, continuous monitoring, and client technical support" + (skillSummary ? ", specializing in " + skillSummary : "") + (eduFirst ? ". Holds credentials in " + eduFirst : "") + " and delivers reliable, standards-driven solutions tailored to enterprise client environments.";
+}
+
+function synthesizeCapabilities(d, lang) {
+  const caps = d.skills.slice(0, 3).map(sk => ({
+    title: sk.category,
+    desc: lang === "th"
+      ? "ติดตั้ง ตั้งค่าระบบ เฝ้าระวัง และดูแลจัดการด้วยเทคโนโลยี " + sk.items.join(", ")
+      : "Deployment, administration, monitoring, and policy optimization utilizing " + sk.items.join(", ") + "."
+  }));
+  if (caps.length < 4) {
+    caps.push({
+      title: lang === "th" ? "Client Technical Support & Advisory" : "Client Technical Delivery & Support",
+      desc: lang === "th"
+        ? "ประสานงาน แก้ไขปัญหาเชิงเทคนิค และปรับจูนนโยบายให้สอดคล้องกับสภาพแวดล้อมของลูกค้าองค์กร"
+        : "Responsive troubleshooting, operational support, and policy customization aligned with client requirements."
+    });
+  }
+  return caps.slice(0, 4);
+}
+
+// ============================================================================
+// 2. PURE JAVASCRIPT CLIENT-SIDE .DOCX GENERATOR (Zero Dependencies, PKZIP + OOXML)
+// ============================================================================
+const __CRC_TABLE = (() => {
+  const t = new Uint32Array(256);
+  for (let n = 0; n < 256; n++) {
+    let c = n;
+    for (let k = 0; k < 8; k++) c = (c & 1) ? (0xedb88320 ^ (c >>> 1)) : (c >>> 1);
+    t[n] = c >>> 0;
+  }
+  return t;
+})();
+
+function crc32Bytes(u8) {
+  let crc = 0xffffffff;
+  for (let i = 0; i < u8.length; i++) crc = __CRC_TABLE[(crc ^ u8[i]) & 0xff] ^ (crc >>> 8);
+  return (crc ^ 0xffffffff) >>> 0;
+}
+
+function strToUtf8Bytes(str) {
+  if (typeof TextEncoder !== "undefined") return new TextEncoder().encode(str);
+  return Uint8Array.from(Buffer.from(str, "utf8"));
+}
+
+function dataUrlToBytes(dataUrl) {
+  const idx = dataUrl.indexOf(",");
+  if (idx < 0) return null;
+  const meta = dataUrl.slice(0, idx);
+  const b64 = dataUrl.slice(idx + 1);
+  let ext = "png", mime = "image/png";
+  if (/image\/jpeg|image\/jpg/i.test(meta)) { ext = "jpg"; mime = "image/jpeg"; }
+  else if (/image\/gif/i.test(meta)) { ext = "gif"; mime = "image/gif"; }
+
+  let bytes;
+  if (typeof atob === "function") {
+    const bin = atob(b64);
+    bytes = new Uint8Array(bin.length);
+    for (let i = 0; i < bin.length; i++) bytes[i] = bin.charCodeAt(i);
+  } else {
+    bytes = Uint8Array.from(Buffer.from(b64, "base64"));
+  }
+  return { bytes, ext, mime };
+}
+
+function buildZipStore(entries) {
+  const localChunks = [];
+  const centralChunks = [];
+  let offset = 0;
+
+  function u16(v) { return [v & 0xff, (v >>> 8) & 0xff]; }
+  function u32(v) { return [v & 0xff, (v >>> 8) & 0xff, (v >>> 16) & 0xff, (v >>> 24) & 0xff]; }
+
+  for (const entry of entries) {
+    const nameBytes = strToUtf8Bytes(entry.name);
+    const dataBytes = entry.data instanceof Uint8Array ? entry.data : strToUtf8Bytes(entry.data);
+    const crc = crc32Bytes(dataBytes);
+    const size = dataBytes.length;
+
+    const localHdr = new Uint8Array([
+      ...u32(0x04034b50),
+      ...u16(20),
+      ...u16(0x0800), // UTF-8 filename
+      ...u16(0),      // Method 0 = STORE
+      ...u16(0),
+      ...u16(0x5884),
+      ...u32(crc),
+      ...u32(size),
+      ...u32(size),
+      ...u16(nameBytes.length),
+      ...u16(0)
+    ]);
+
+    localChunks.push(localHdr, nameBytes, dataBytes);
+
+    const centralHdr = new Uint8Array([
+      ...u32(0x02014b50),
+      ...u16(20),
+      ...u16(20),
+      ...u16(0x0800),
+      ...u16(0),
+      ...u16(0),
+      ...u16(0x5884),
+      ...u32(crc),
+      ...u32(size),
+      ...u32(size),
+      ...u16(nameBytes.length),
+      ...u16(0),
+      ...u16(0),
+      ...u16(0),
+      ...u16(0),
+      ...u32(0),
+      ...u32(offset)
+    ]);
+
+    centralChunks.push(centralHdr, nameBytes);
+    offset += localHdr.length + nameBytes.length + size;
+  }
+
+  let centralLen = 0;
+  for (const c of centralChunks) centralLen += c.length;
+
+  const eocd = new Uint8Array([
+    ...u32(0x06054b50),
+    ...u16(0),
+    ...u16(0),
+    ...u16(entries.length),
+    ...u16(entries.length),
+    ...u32(centralLen),
+    ...u32(offset),
+    ...u16(0)
+  ]);
+
+  const totalLen = offset + centralLen + eocd.length;
+  const out = new Uint8Array(totalLen);
+  let pos = 0;
+  for (const chunk of [...localChunks, ...centralChunks, eocd]) {
+    out.set(chunk, pos);
+    pos += chunk.length;
+  }
+  return out;
+}
+
+function xmlEsc(str) {
+  return String(str || "")
+    .replace(/&/g, "&amp;")
+    .replace(/</g, "&lt;")
+    .replace(/>/g, "&gt;")
+    .replace(/"/g, "&quot;");
+}
+
+function generateDocxBytes(profileData, design) {
+  const pHex = (design.primary || "#0b2142").replace("#", "").toUpperCase();
+  const aHex = (design.accent || "#0284c7").replace("#", "").toUpperCase();
+  const isTH = profileData.lang === "th";
+  const L = LABELS[profileData.lang] || LABELS.th;
+
+  const fontMap = {
+    standard: { th: "Leelawadee UI", en: "Segoe UI" },
+    modern:   { th: "Leelawadee UI", en: "Calibri" },
+    kanit:    { th: "Tahoma",        en: "Segoe UI" },
+    ibm:      { th: "Leelawadee UI", en: "Segoe UI" },
+    formal:   { th: "Cordia New",    en: "Times New Roman" },
+    serif:    { th: "Angsana New",   en: "Georgia" }
+  };
+  const fm = fontMap[design.fontMode] || fontMap.standard;
+  const baseScale = (design.fontScale || 100) / 100;
+  const headScale = (design.headingScale || 100) / 100;
+  const cordiaFactor = (design.fontMode === "formal" || design.fontMode === "serif") ? 1.28 : 1;
+
+  function sz(halfPt, isHeading = false) {
+    return Math.max(14, Math.round(halfPt * baseScale * (isHeading ? headScale : 1) * cordiaFactor));
+  }
+
+  function wRun(text, o = {}) {
+    const color = (o.color || "1E293B").replace("#", "").toUpperCase();
+    const s = sz(o.size || 19, !!o.isHeading);
+    return `<w:r>
+      <w:rPr>
+        <w:rFonts w:ascii="${xmlEsc(fm.en)}" w:hAnsi="${xmlEsc(fm.en)}" w:cs="${xmlEsc(fm.th)}" w:eastAsia="${xmlEsc(fm.th)}"/>
+        ${o.bold ? "<w:b/><w:bCs/>" : ""}
+        ${o.italic ? "<w:i/><w:iCs/>" : ""}
+        <w:color w:val="${color}"/>
+        <w:sz w:val="${s}"/><w:szCs w:val="${s}"/>
+      </w:rPr>
+      <w:t xml:space="preserve">${xmlEsc(text)}</w:t>
+    </w:r>`;
+  }
+
+  function wPara(runsXml, o = {}) {
+    const bdr = o.borderBottomColor
+      ? `<w:pBdr><w:bottom w:val="single" w:sz="${o.borderBottomSize || 6}" w:space="3" w:color="${o.borderBottomColor.replace("#", "").toUpperCase()}"/></w:pBdr>`
+      : "";
+    const ind = (o.leftIndent || o.hanging)
+      ? `<w:ind w:left="${o.leftIndent || 0}"${o.hanging ? ` w:hanging="${o.hanging}"` : ""}/>`
+      : "";
+    const pgBrk = o.pageBreakBefore ? "<w:pageBreakBefore/>" : "";
+    return `<w:p>
+      <w:pPr>
+        ${pgBrk}
+        ${o.keepNext ? "<w:keepNext/>" : ""}
+        ${bdr}
+        <w:spacing w:before="${o.before || 0}" w:after="${o.after ?? 55}" w:line="${o.line || 260}" w:lineRule="auto"/>
+        ${ind}
+        <w:jc w:val="${o.align || "left"}"/>
+      </w:pPr>
+      ${runsXml}
+    </w:p>`;
+  }
+
+  function wSecTitle(title) {
+    return wPara(
+      wRun("▌ ", { size: 20, bold: true, color: aHex, isHeading: true }) +
+      wRun(title, { size: 21, bold: true, color: pHex, isHeading: true }),
+      { before: 110, after: 75, line: 245, borderBottomColor: "CBD5E1", borderBottomSize: 6, keepNext: true }
+    );
+  }
+
+  function wBullet(runsXml) {
+    return wPara(
+      wRun("•  ", { size: 18, bold: true, color: aHex }) + runsXml,
+      { before: 20, after: 42, line: 255, leftIndent: 220, hanging: 220 }
+    );
+  }
+
+  // Optional embedded Profile Photo & Logo in OOXML
+  const mediaEntries = [];
+  const relEntries = [
+    `<Relationship Id="rIdStyles" Type="http://schemas.openxmlformats.org/officeDocument/2006/relationships/styles" Target="styles.xml"/>`,
+    `<Relationship Id="rIdSettings" Type="http://schemas.openxmlformats.org/officeDocument/2006/relationships/settings" Target="settings.xml"/>`
+  ];
+  const extTypes = new Map([
+    ["rels", "application/vnd.openxmlformats-package.relationships+xml"],
+    ["xml", "application/xml"]
+  ]);
+
+  let photoDrawingXml = "";
+  if (design.photoData && design.photoShape !== "hidden" && /^data:image\/(png|jpe?g|gif);base64,/i.test(design.photoData)) {
+    const imgObj = dataUrlToBytes(design.photoData);
+    if (imgObj) {
+      const fname = "photo." + imgObj.ext;
+      mediaEntries.push({ name: "word/media/" + fname, data: imgObj.bytes });
+      relEntries.push(`<Relationship Id="rIdPhoto" Type="http://schemas.openxmlformats.org/officeDocument/2006/relationships/image" Target="media/${fname}"/>`);
+      extTypes.set(imgObj.ext, imgObj.mime);
+      const px = Math.max(56, Math.min(130, Number(design.photoSize) || 82));
+      const cx = px * 9525; // 1 px = 9525 EMUs
+      const cy = design.photoShape === "portrait" ? Math.round(cx * 1.22) : cx;
+      photoDrawingXml = `<w:r><w:drawing>
+        <wp:inline distT="0" distB="0" distL="0" distR="0">
+          <wp:extent cx="${cx}" cy="${cy}"/>
+          <wp:docPr id="10" name="ProfilePhoto"/>
+          <a:graphic xmlns:a="http://schemas.openxmlformats.org/drawingml/2006/main">
+            <a:graphicData uri="http://schemas.openxmlformats.org/drawingml/2006/picture">
+              <pic:pic xmlns:pic="http://schemas.openxmlformats.org/drawingml/2006/picture">
+                <pic:nvPicPr><pic:cNvPr id="10" name="${fname}"/><pic:cNvPicPr/></pic:nvPicPr>
+                <pic:blipFill><a:blip r:embed="rIdPhoto"/><a:stretch><a:fillRect/></a:stretch></pic:blipFill>
+                <pic:spPr><a:xfrm><a:off x="0" y="0"/><a:ext cx="${cx}" cy="${cy}"/></a:xfrm><a:prstGeom prst="rect"><a:avLst/></a:prstGeom></pic:spPr>
+              </pic:pic>
+            </a:graphicData>
+          </a:graphic>
+        </wp:inline>
+      </w:drawing></w:r>`;
+    }
+  }
+
+  function getSecTitle(secCfg) {
+    if (secCfg.customTitle && secCfg.customTitle.trim()) return secCfg.customTitle.trim();
+    if (secCfg.type === "custom") return secCfg.title || "หัวข้อเพิ่มเติม";
+    return isTH ? secCfg.titleTH : secCfg.titleEN;
+  }
+
+  function renderSectionXml(secCfg) {
+    const heading = getSecTitle(secCfg);
+    if (secCfg.id === "summary") {
+      if (!profileData.summary) return "";
+      return wSecTitle(heading) + wPara(wRun(profileData.summary, { size: 18, color: "334155" }), { before: 0, after: 80, line: 265 });
+    }
+    if (secCfg.id === "capabilities") {
+      if (!profileData.capabilities || !profileData.capabilities.length) return "";
+      return wSecTitle(heading) + profileData.capabilities.map(c =>
+        wBullet(
+          wRun(c.title + (c.desc ? ": " : ""), { size: 18, bold: true, color: pHex }) +
+          (c.desc ? wRun(c.desc, { size: 18, color: "334155" }) : "")
+        )
+      ).join("");
+    }
+    if (secCfg.id === "experience") {
+      if (!profileData.experiences || !profileData.experiences.length) return "";
+      return wSecTitle(heading) + profileData.experiences.flatMap((exp, i) => [
+        wPara(
+          wRun(exp.role, { size: 20, bold: true, color: "0F172A" }) +
+          (exp.period ? wRun("   |   " + exp.period, { size: 18, bold: true, color: aHex }) : ""),
+          { before: i === 0 ? 10 : 90, after: 20, line: 245, keepNext: true }
+        ),
+        exp.company ? wPara(wRun(exp.company, { size: 18, bold: true, color: pHex }), { before: 0, after: 35, line: 240, keepNext: true }) : "",
+        ...(exp.bullets || []).map(b => wBullet(wRun(b, { size: 18, color: "334155" })))
+      ]).join("");
+    }
+    if (secCfg.id === "skills") {
+      if (!profileData.skills || !profileData.skills.length) return "";
+      return wSecTitle(heading) + profileData.skills.flatMap(s => [
+        wPara(wRun(s.category, { size: 18, bold: true, color: pHex }), { before: 30, after: 12, line: 238, keepNext: true }),
+        wPara(wRun(s.items.join(", "), { size: 18, color: "334155" }), { before: 0, after: 50, line: 245 })
+      ]).join("");
+    }
+    if (secCfg.id === "certs") {
+      if (!profileData.certs || !profileData.certs.length) return "";
+      return wSecTitle(heading) + profileData.certs.flatMap(c => [
+        wPara(wRun("• " + c.name, { size: 18, bold: true, color: "0F172A" }), { before: 22, after: 8, line: 238, leftIndent: 140, hanging: 140, keepNext: true }),
+        c.issuer ? wPara(wRun(c.issuer, { size: 17, bold: true, color: aHex }), { before: 0, after: 45, line: 230, leftIndent: 140 }) : ""
+      ]).join("");
+    }
+    if (secCfg.id === "education") {
+      if (!profileData.education || !profileData.education.length) return "";
+      return wSecTitle(heading) + profileData.education.flatMap(ed => [
+        wPara(wRun("• " + ed.degree, { size: 18, bold: true, color: "0F172A" }), { before: 22, after: 8, line: 240, leftIndent: 140, hanging: 140, keepNext: true }),
+        ed.faculty ? wPara(wRun(ed.faculty, { size: 17, color: "475569" }), { before: 0, after: 45, line: 232, leftIndent: 140 }) : ""
+      ]).join("");
+    }
+    if (secCfg.type === "custom") {
+      const lines = String(secCfg.content || "").split("\n").map(x => x.trim()).filter(Boolean);
+      if (!lines.length) return "";
+      return wSecTitle(heading) + lines.map(ln =>
+        /^[•\-*]/.test(ln)
+          ? wBullet(wRun(ln.replace(/^[•\-*]\s*/, ""), { size: 18, color: "334155" }))
+          : wPara(wRun(ln, { size: 18, color: "334155" }), { before: 15, after: 45, line: 255 })
+      ).join("");
+    }
+    return "";
+  }
+
+  // Header Banner Table
+  const isLightHeader = design.tone === "light";
+  const hdrFill = isLightHeader ? "FFFFFF" : pHex;
+  const hdrTitleColor = isLightHeader ? "0F172A" : "FFFFFF";
+  const hdrSubColor = isLightHeader ? aHex : "BAE6FD";
+  const hdrCompSubColor = isLightHeader ? "64748B" : "CBD5E1";
+  const contactFill = isLightHeader ? "F8FAFC" : "112D55";
+  const contactTextColor = isLightHeader ? "1E293B" : "F1F5F9";
+  const contactLblColor = isLightHeader ? pHex : "7DD3FC";
+
+  const roleLine = profileData.roleSub ? profileData.role + "  |  " + profileData.roleSub : profileData.role;
+
+  const photoCellXml = photoDrawingXml ? `<w:tc>
+    <w:tcPr>
+      <w:tcW w:w="1550" w:type="dxa"/>
+      <w:shd w:val="clear" w:color="auto" w:fill="${hdrFill}"/>
+      <w:tcMar><w:top w:w="140" w:type="dxa"/><w:left w:w="200" w:type="dxa"/><w:bottom w:w="120" w:type="dxa"/><w:right w:w="80" w:type="dxa"/></w:tcMar>
+      <w:vAlign w:val="center"/>
+    </w:tcPr>
+    ${wPara(photoDrawingXml, { before: 0, after: 0, align: "center" })}
+  </w:tc>` : "";
+
+  const leftHdrW = photoDrawingXml ? 5608 : 7158;
+  const rightHdrW = 3500;
+  const totalCols = photoDrawingXml ? 3 : 2;
+
+  const headerTableXml = `<w:tbl>
+    <w:tblPr>
+      <w:tblW w:w="10658" w:type="dxa"/>
+      <w:tblBorders>
+        <w:top w:val="none" w:sz="0" w:space="0" w:color="auto"/>
+        <w:left w:val="none" w:sz="0" w:space="0" w:color="auto"/>
+        <w:bottom w:val="single" w:sz="18" w:space="0" w:color="${aHex}"/>
+        <w:right w:val="none" w:sz="0" w:space="0" w:color="auto"/>
+        <w:insideH w:val="single" w:sz="4" w:space="0" w:color="CBD5E1"/>
+        <w:insideV w:val="none" w:sz="0" w:space="0" w:color="auto"/>
+      </w:tblBorders>
+      <w:tblLook w:val="04A0" w:firstRow="1" w:lastRow="0" w:firstColumn="0" w:lastColumn="0" w:noHBand="0" w:noVBand="1"/>
+    </w:tblPr>
+    <w:tblGrid>
+      ${photoDrawingXml ? '<w:gridCol w:w="1550"/>' : ""}
+      <w:gridCol w:w="${leftHdrW}"/>
+      <w:gridCol w:w="${rightHdrW}"/>
+    </w:tblGrid>
+    <w:tr>
+      ${photoCellXml}
+      <w:tc>
+        <w:tcPr>
+          <w:tcW w:w="${leftHdrW}" w:type="dxa"/>
+          <w:shd w:val="clear" w:color="auto" w:fill="${hdrFill}"/>
+          <w:tcMar><w:top w:w="170" w:type="dxa"/><w:left w:w="220" w:type="dxa"/><w:bottom w:w="120" w:type="dxa"/><w:right w:w="120" w:type="dxa"/></w:tcMar>
+          <w:vAlign w:val="center"/>
+        </w:tcPr>
+        ${wPara(wRun(profileData.docBadge, { size: 16, bold: true, color: contactLblColor }), { before: 0, after: 35, line: 225 })}
+        ${wPara(wRun(profileData.name, { size: 33, bold: true, color: hdrTitleColor, isHeading: true }), { before: 0, after: 30, line: 240 })}
+        ${wPara(wRun(roleLine, { size: 19, color: hdrSubColor }), { before: 0, after: 0, line: 235 })}
+      </w:tc>
+      <w:tc>
+        <w:tcPr>
+          <w:tcW w:w="${rightHdrW}" w:type="dxa"/>
+          <w:shd w:val="clear" w:color="auto" w:fill="${hdrFill}"/>
+          <w:tcMar><w:top w:w="170" w:type="dxa"/><w:left w:w="100" w:type="dxa"/><w:bottom w:w="120" w:type="dxa"/><w:right w:w="220" w:type="dxa"/></w:tcMar>
+          <w:vAlign w:val="top"/>
+        </w:tcPr>
+        ${wPara(wRun(profileData.companyTop, { size: 20, bold: true, color: hdrTitleColor }), { before: 15, after: 25, line: 235, align: "right" })}
+        ${wPara(wRun(profileData.companySub, { size: 17, color: hdrCompSubColor }), { before: 0, after: 0, line: 225, align: "right" })}
+      </w:tc>
+    </w:tr>
+    <w:tr>
+      <w:tc>
+        <w:tcPr>
+          <w:tcW w:w="10658" w:type="dxa"/>
+          <w:gridSpan w:val="${totalCols}"/>
+          <w:shd w:val="clear" w:color="auto" w:fill="${contactFill}"/>
+          <w:tcMar><w:top w:w="85" w:type="dxa"/><w:left w:w="220" w:type="dxa"/><w:bottom w:w="85" w:type="dxa"/><w:right w:w="220" w:type="dxa"/></w:tcMar>
+          <w:vAlign w:val="center"/>
+        </w:tcPr>
+        ${wPara(
+          (profileData.email ? wRun(L.email + ": ", { size: 18, bold: true, color: contactLblColor }) + wRun(profileData.email + "      ", { size: 18, color: contactTextColor }) : "") +
+          (profileData.tel ? wRun(L.tel + ": ", { size: 18, bold: true, color: contactLblColor }) + wRun(profileData.tel + "      ", { size: 18, color: contactTextColor }) : "") +
+          (design.showFax !== false && profileData.fax ? wRun(L.fax + ": ", { size: 18, bold: true, color: contactLblColor }) + wRun(profileData.fax, { size: 18, color: contactTextColor }) : ""),
+          { before: 0, after: 0, line: 225 }
+        )}
+      </w:tc>
+    </w:tr>
+  </w:tbl>`;
+
+  const allSecs = (design.sectionConfigs || createDefaultSectionConfigs(profileData.lang)).filter(s => s.visible);
+  const pageCount = Math.max(1, Number(design.pageCount) || 1);
+
+  let pagesXml = "";
+  for (let pg = 1; pg <= pageCount; pg++) {
+    const pgSecs = allSecs.filter(s => (Number(s.page) || 1) === pg);
+    if (pg === 1) {
+      if (design.template === "classic" || design.template === "minimal") {
+        // Single-column full-width layout
+        pagesXml += headerTableXml + pgSecs.map(renderSectionXml).join("");
+      } else {
+        // Two-column layout
+        const mainSecs = pgSecs.filter(s => s.column !== "side");
+        const sideSecs = pgSecs.filter(s => s.column === "side");
+        const mainXml = mainSecs.map(renderSectionXml).filter(Boolean).join("") || wPara(wRun(" "));
+        const sideXml = sideSecs.map(renderSectionXml).filter(Boolean).join("") || wPara(wRun(" "));
+
+        pagesXml += headerTableXml + `<w:tbl>
+          <w:tblPr>
+            <w:tblW w:w="10658" w:type="dxa"/>
+            <w:tblBorders>
+              <w:top w:val="none" w:sz="0" w:space="0" w:color="auto"/>
+              <w:left w:val="none" w:sz="0" w:space="0" w:color="auto"/>
+              <w:bottom w:val="single" w:sz="6" w:space="0" w:color="CBD5E1"/>
+              <w:right w:val="none" w:sz="0" w:space="0" w:color="auto"/>
+              <w:insideH w:val="none" w:sz="0" w:space="0" w:color="auto"/>
+              <w:insideV w:val="single" w:sz="6" w:space="0" w:color="E2E8F0"/>
+            </w:tblBorders>
+            <w:tblLook w:val="04A0" w:firstRow="0" w:lastRow="0" w:firstColumn="0" w:lastColumn="0" w:noHBand="1" w:noVBand="1"/>
+          </w:tblPr>
+          <w:tblGrid>
+            <w:gridCol w:w="6858"/>
+            <w:gridCol w:w="3800"/>
+          </w:tblGrid>
+          <w:tr>
+            <w:tc>
+              <w:tcPr>
+                <w:tcW w:w="6858" w:type="dxa"/>
+                <w:tcMar><w:top w:w="150" w:type="dxa"/><w:left w:w="80" w:type="dxa"/><w:bottom w:w="130" w:type="dxa"/><w:right w:w="220" w:type="dxa"/></w:tcMar>
+                <w:vAlign w:val="top"/>
+              </w:tcPr>
+              ${mainXml}
+            </w:tc>
+            <w:tc>
+              <w:tcPr>
+                <w:tcW w:w="3800" w:type="dxa"/>
+                <w:shd w:val="clear" w:color="auto" w:fill="F8FAFC"/>
+                <w:tcMar><w:top w:w="150" w:type="dxa"/><w:left w:w="200" w:type="dxa"/><w:bottom w:w="130" w:type="dxa"/><w:right w:w="180" w:type="dxa"/></w:tcMar>
+                <w:vAlign w:val="top"/>
+              </w:tcPr>
+              ${sideXml}
+            </w:tc>
+          </w:tr>
+        </w:tbl>`;
+      }
+    } else {
+      // Additional Page (Page 2, Page 3...)
+      pagesXml += wPara(
+        wRun(profileData.name + "  —  " + profileData.role + "  |  " + profileData.companyTop + `   (${L.pageLabel} ${pg}/${pageCount})`, { size: 18, bold: true, color: pHex }),
+        { pageBreakBefore: true, before: 0, after: 100, line: 240, borderBottomColor: aHex, borderBottomSize: 10 }
+      );
+      pagesXml += pgSecs.map(renderSectionXml).join("");
+    }
+  }
+
+  if (design.showFooter !== false) {
+    pagesXml += wPara(
+      wRun(profileData.footerLeft + "  |  " + profileData.footerRight, { size: 16, italic: true, color: "64748B" }),
+      { before: 80, after: 0, line: 220, align: "center" }
+    );
+  }
+
+  const documentXml = `<?xml version="1.0" encoding="UTF-8" standalone="yes"?>
+<w:document xmlns:w="http://schemas.openxmlformats.org/wordprocessingml/2006/main"
+            xmlns:r="http://schemas.openxmlformats.org/officeDocument/2006/relationships"
+            xmlns:wp="http://schemas.openxmlformats.org/drawingml/2006/wordprocessingDrawing">
+  <w:body>
+    ${pagesXml}
+    <w:sectPr>
+      <w:pgSz w:w="11906" w:h="16838"/>
+      <w:pgMar w:top="520" w:right="624" w:bottom="480" w:left="624" w:header="360" w:footer="360" w:gutter="0"/>
+    </w:sectPr>
+  </w:body>
+</w:document>`;
+
+  const stylesXml = `<?xml version="1.0" encoding="UTF-8" standalone="yes"?>
+<w:styles xmlns:w="http://schemas.openxmlformats.org/wordprocessingml/2006/main">
+  <w:docDefaults>
+    <w:rPrDefault>
+      <w:rPr>
+        <w:rFonts w:ascii="${xmlEsc(fm.en)}" w:hAnsi="${xmlEsc(fm.en)}" w:cs="${xmlEsc(fm.th)}" w:eastAsia="${xmlEsc(fm.th)}"/>
+        <w:sz w:val="19"/><w:szCs w:val="19"/>
+        <w:lang w:val="en-US" w:eastAsia="en-US" w:bidi="th-TH"/>
+      </w:rPr>
+    </w:rPrDefault>
+  </w:docDefaults>
+</w:styles>`;
+
+  const settingsXml = `<?xml version="1.0" encoding="UTF-8" standalone="yes"?>
+<w:settings xmlns:w="http://schemas.openxmlformats.org/wordprocessingml/2006/main">
+  <w:zoom w:percent="100"/>
+  <w:compat><w:compatSetting w:name="compatibilityMode" w:uri="http://schemas.microsoft.com/office/word" w:val="15"/></w:compat>
+</w:settings>`;
+
+  const defaultExtsXml = [...extTypes.entries()].map(([ext, ct]) => `<Default Extension="${ext}" ContentType="${ct}"/>`).join("");
+  const contentTypesXml = `<?xml version="1.0" encoding="UTF-8" standalone="yes"?>
+<Types xmlns="http://schemas.openxmlformats.org/package/2006/content-types">
+  ${defaultExtsXml}
+  <Override PartName="/word/document.xml" ContentType="application/vnd.openxmlformats-officedocument.wordprocessingml.document.main+xml"/>
+  <Override PartName="/word/styles.xml" ContentType="application/vnd.openxmlformats-officedocument.wordprocessingml.styles+xml"/>
+  <Override PartName="/word/settings.xml" ContentType="application/vnd.openxmlformats-officedocument.wordprocessingml.settings+xml"/>
+</Types>`;
+
+  const rootRelsXml = `<?xml version="1.0" encoding="UTF-8" standalone="yes"?>
+<Relationships xmlns="http://schemas.openxmlformats.org/package/2006/relationships">
+  <Relationship Id="rId1" Type="http://schemas.openxmlformats.org/officeDocument/2006/relationships/officeDocument" Target="word/document.xml"/>
+</Relationships>`;
+
+  const docRelsXml = `<?xml version="1.0" encoding="UTF-8" standalone="yes"?>
+<Relationships xmlns="http://schemas.openxmlformats.org/package/2006/relationships">
+  ${relEntries.join("\n  ")}
+</Relationships>`;
+
+  return buildZipStore([
+    { name: "[Content_Types].xml", data: contentTypesXml },
+    { name: "_rels/.rels", data: rootRelsXml },
+    { name: "word/document.xml", data: documentXml },
+    { name: "word/styles.xml", data: stylesXml },
+    { name: "word/settings.xml", data: settingsXml },
+    { name: "word/_rels/document.xml.rels", data: docRelsXml },
+    ...mediaEntries
+  ]);
+}
+
+function triggerDocxDownload(profileData, design) {
+  const bytes = generateDocxBytes(profileData, design);
+  const blob = new Blob([bytes], { type: "application/vnd.openxmlformats-officedocument.wordprocessingml.document" });
+  const safeName = String(profileData.name || "Personnel_Profile")
+    .replace(/[\\/:*?"<>|]+/g, "")
+    .trim()
+    .replace(/\s+/g, "_") || "Personnel_Profile";
+  const filename = `Profile_${safeName}_${(profileData.lang || "TH").toUpperCase()}.docx`;
+
+  const url = URL.createObjectURL(blob);
+  const a = document.createElement("a");
+  a.href = url;
+  a.download = filename;
+  document.body.appendChild(a);
+  a.click();
+  setTimeout(() => {
+    document.body.removeChild(a);
+    URL.revokeObjectURL(url);
+  }, 500);
+  return filename;
+}
+
+    // ============================================================================
+// MULTI-PERSON ROSTER & FILE SAVE/LOAD MODULE (IndexedDB + LocalStorage + JSON)
+// ============================================================================
+
+const IDB_NAME = "BaycomsProfileStudioDB";
+const IDB_VERSION = 1;
+const IDB_STORE = "kv_store";
+const ROSTER_KEY = "team_roster_records_v4";
+
+function idbOpen() {
+  return new Promise((resolve, reject) => {
+    if (typeof indexedDB === "undefined") return reject(new Error("No IndexedDB"));
+    const req = indexedDB.open(IDB_NAME, IDB_VERSION);
+    req.onupgradeneeded = e => {
+      const db = e.target.result;
+      if (!db.objectStoreNames.contains(IDB_STORE)) db.createObjectStore(IDB_STORE);
+    };
+    req.onsuccess = e => resolve(e.target.result);
+    req.onerror = e => reject(e.target.error);
+  });
+}
+
+async function storageSet(key, val) {
+  try {
+    const db = await idbOpen();
+    await new Promise((resolve, reject) => {
+      const tx = db.transaction(IDB_STORE, "readwrite");
+      tx.objectStore(IDB_STORE).put(val, key);
+      tx.oncomplete = () => resolve();
+      tx.onerror = e => reject(e.target.error);
+    });
+  } catch (_) {
+    try { localStorage.setItem(key, JSON.stringify(val)); } catch (__) {}
+  }
+}
+
+async function storageGet(key) {
+  try {
+    const db = await idbOpen();
+    const res = await new Promise((resolve, reject) => {
+      const tx = db.transaction(IDB_STORE, "readonly");
+      const r = tx.objectStore(IDB_STORE).get(key);
+      r.onsuccess = () => resolve(r.result);
+      r.onerror = e => reject(e.target.error);
+    });
+    if (res !== undefined) return res;
+  } catch (_) {}
+  try {
+    const raw = localStorage.getItem(key);
+    return raw ? JSON.parse(raw) : null;
+  } catch (_) {
+    return null;
+  }
+}
+
+function createPersonSnapshot(id, profileData, design) {
+  return {
+    id: id || ("person_" + Date.now() + "_" + Math.random().toString(36).slice(2, 6)),
+    updatedAt: new Date().toISOString(),
+    profileData: JSON.parse(JSON.stringify(profileData)),
+    personDesign: {
+      template: design.template,
+      pageCount: design.pageCount,
+      autoHeight: design.autoHeight,
+      primary: design.primary,
+      accent: design.accent,
+      tone: design.tone,
+      fontMode: design.fontMode,
+      fontScale: design.fontScale,
+      headingScale: design.headingScale,
+      gapScale: design.gapScale,
+      photoShape: design.photoShape,
+      photoSize: design.photoSize,
+      photoZoom: design.photoZoom,
+      photoPos: design.photoPos,
+      photoData: design.photoData || "",
+      logoSize: design.logoSize,
+      logoBg: design.logoBg,
+      logoData: design.logoData || "",
+      skillsStyle: design.skillsStyle,
+      expStyle: design.expStyle,
+      capStyle: design.capStyle,
+      showFax: design.showFax,
+      showFooter: design.showFooter,
+      sectionConfigs: JSON.parse(JSON.stringify(design.sectionConfigs || []))
+    }
+  };
+}
+
+function downloadJsonFile(obj, filename) {
+  const jsonStr = JSON.stringify(obj, null, 2);
+  const blob = new Blob([jsonStr], { type: "application/json;charset=utf-8" });
+  const url = URL.createObjectURL(blob);
+  const a = document.createElement("a");
+  a.href = url;
+  a.download = filename;
+  document.body.appendChild(a);
+  a.click();
+  setTimeout(() => {
+    document.body.removeChild(a);
+    URL.revokeObjectURL(url);
+  }, 500);
+}
+
+function makeSafeFilename(str, fallback) {
+  const clean = String(str || "")
+    .replace(/[\\/:*?"<>|]+/g, "")
+    .trim()
+    .replace(/\s+/g, "_");
+  return clean || fallback || "Profile";
+}
+
+function formatThaiDateTime(iso) {
+  if (!iso) return "";
+  try {
+    const d = new Date(iso);
+    return d.toLocaleDateString("th-TH", { day: "2-digit", month: "short", hour: "2-digit", minute: "2-digit" });
+  } catch (_) {
+    return "";
+  }
+}
+
+
+    const STORAGE_DESIGN_KEY = 'baycoms_profile_studio_design_v3';
+    const STORAGE_DATA_KEY = 'baycoms_profile_studio_data_th_v3';
+
+    const PRESETS = {
+      navy:    { primary: '#0b2142', accent: '#0284c7' },
+      royal:   { primary: '#1e3a8a', accent: '#2563eb' },
+      emerald: { primary: '#064e3b', accent: '#059669' },
+      gold:    { primary: '#18181b', accent: '#d97706' },
+      crimson: { primary: '#4c0519', accent: '#be123c' },
+      indigo:  { primary: '#1e1b4b', accent: '#4f46e5' },
+    };
+
+    const FONT_STACKS = {
+      standard: { body: "'Sarabun', 'Inter', 'Leelawadee UI', Tahoma, sans-serif", head: "'Prompt', 'Plus Jakarta Sans', 'Sarabun', sans-serif" },
+      modern:   { body: "'Prompt', 'Plus Jakarta Sans', sans-serif",              head: "'Prompt', 'Plus Jakarta Sans', sans-serif" },
+      kanit:    { body: "'Kanit', 'Inter', sans-serif",                           head: "'Kanit', 'Plus Jakarta Sans', sans-serif" },
+      ibm:      { body: "'IBM Plex Sans Thai', 'Inter', sans-serif",              head: "'IBM Plex Sans Thai', 'Plus Jakarta Sans', sans-serif" },
+      formal:   { body: "'Sarabun', Tahoma, sans-serif",                          head: "'Sarabun', Tahoma, sans-serif" },
+      serif:    { body: "'Noto Serif Thai', Georgia, serif",                      head: "'Noto Serif Thai', Georgia, serif" },
+    };
+
+    let profileData = JSON.parse(JSON.stringify(DEFAULT_DATA_TH));
+
+    const design = {
+      dock: 'left',
+      studioTab: 'layout',
+      template: 'split',
+      pageCount: 1,
+      autoHeight: false,
+      primary: '#0b2142',
+      accent: '#0284c7',
+      tone: 'dark',
+      fontMode: 'standard',
+      fontScale: 100,
+      headingScale: 100,
+      gapScale: 100,
+      photoShape: 'circle',
+      photoSize: 82,
+      photoZoom: 100,
+      photoPos: 20,
+      photoData: '',
+      logoSize: 40,
+      logoBg: 'white',
+      logoData: '',
+      skillsStyle: 'tags',
+      expStyle: 'timeline',
+      capStyle: 'grid',
+      showFax: true,
+      showFooter: true,
+      sectionConfigs: createDefaultSectionConfigs('th')
+    };
+
+    let isEditing = false;
+    let editingCustomSecId = null;
+    let teamRoster = [];
+    let currentPersonId = 'person_initial';
+
+    function escHtml(s) {
+      return String(s || '').replace(/&/g, '&amp;').replace(/</g, '&lt;').replace(/>/g, '&gt;').replace(/"/g, '&quot;');
+    }
+    function hexToRgb(hex) {
+      const c = hex.replace('#', '');
+      const n = parseInt(c.length === 3 ? c.split('').map(x => x + x).join('') : c, 16);
+      return { r: (n >> 16) & 255, g: (n >> 8) & 255, b: n & 255 };
+    }
+    function mixHex(h1, h2, w) {
+      const a = hexToRgb(h1), b = hexToRgb(h2);
+      return '#' + [Math.round(a.r * (1 - w) + b.r * w), Math.round(a.g * (1 - w) + b.g * w), Math.round(a.b * (1 - w) + b.b * w)].map(v => v.toString(16).padStart(2, '0')).join('');
+    }
+    function rgbaStr(hex, alpha) {
+      const { r, g, b } = hexToRgb(hex);
+      return 'rgba(' + r + ',' + g + ',' + b + ',' + alpha + ')';
+    }
+
+    function showToast(msg) {
+      const t = document.getElementById('toastMsg');
+      t.textContent = msg;
+      t.classList.add('show');
+      clearTimeout(window.__toastT);
+      window.__toastT = setTimeout(() => t.classList.remove('show'), 3300);
+    }
+
+    // ==================== MEDIA & SECTION HTML RENDERERS ====================
+    function renderPhotoHtml(extraStyle = '') {
+      if (design.photoShape === 'hidden') return '';
+      const hasPhoto = !!design.photoData;
+      const sz = Number(design.photoSize) || 82;
+      let w = sz, h = sz, radius = '50%';
+      if (design.photoShape === 'rounded') { w = sz; h = Math.round(sz * 1.08); radius = '12px'; }
+      else if (design.photoShape === 'portrait') { w = Math.round(sz * 0.88); h = Math.round(sz * 1.14); radius = '5px'; }
+
+      const zoom = (Number(design.photoZoom) || 100) / 100;
+      const cls = 'photo-slot ' + (hasPhoto ? 'has-photo' : 'empty');
+      const L = profileData.lang === 'en' ? 'Add Photo' : 'คลิกใส่รูป';
+
+      return `<div class="${cls}" style="width:${w}px;height:${h}px;border-radius:${radius};${extraStyle}" onclick="document.getElementById('photoInput').click()" title="${L}">
+        ${hasPhoto
+          ? `<img src="${design.photoData}" alt="Profile" style="object-position:center ${design.photoPos}%;transform:scale(${zoom});" />`
+          : `<div class="photo-placeholder">📷<br/>${L}</div>`}
+      </div>`;
+    }
+
+    function renderLogoHtml() {
+      if (!design.logoData) return '';
+      const h = Number(design.logoSize) || 40;
+      const bgCls = design.logoBg === 'white' ? 'bg-white-box' : '';
+      return `<img src="${design.logoData}" class="company-logo-img ${bgCls}" style="height:${h}px;max-width:${Math.round(h * 4.2)}px;" alt="Company Logo" />`;
+    }
+
+    function getSecDisplayTitle(secCfg) {
+      if (secCfg.customTitle && secCfg.customTitle.trim()) return secCfg.customTitle.trim();
+      if (secCfg.type === 'custom') return secCfg.title || 'หัวข้อเพิ่มเติม';
+      return profileData.lang === 'en' ? secCfg.titleEN : secCfg.titleTH;
+    }
+
+    function renderSingleSectionHtml(secCfg, withHeading = true) {
+      if (!secCfg || !secCfg.visible) return '';
+      const heading = getSecDisplayTitle(secCfg);
+      const hHtml = withHeading ? `<h2 class="sec-title" data-editable="true">${escHtml(heading)}</h2>` : '';
+
+      if (secCfg.id === 'summary') {
+        if (!profileData.summary) return '';
+        return `<div>${hHtml}<p class="summary-p" data-editable="true">${escHtml(profileData.summary)}</p></div>`;
+      }
+      if (secCfg.id === 'capabilities') {
+        if (!profileData.capabilities || !profileData.capabilities.length) return '';
+        const body = design.capStyle === 'list'
+          ? `<ul class="cap-list">${profileData.capabilities.map(c => `<li data-editable="true"><strong>${escHtml(c.title)}</strong>${c.desc ? ' — ' + escHtml(c.desc) : ''}</li>`).join('')}</ul>`
+          : `<div class="cap-grid">${profileData.capabilities.map(c => `<div class="cap-box"><div class="cap-box-title" data-editable="true">${escHtml(c.title)}</div>${c.desc ? `<div class="cap-box-desc" data-editable="true">${escHtml(c.desc)}</div>` : ''}</div>`).join('')}</div>`;
+        return `<div>${hHtml}${body}</div>`;
+      }
+      if (secCfg.id === 'experience') {
+        if (!profileData.experiences || !profileData.experiences.length) return '';
+        return `<div>${hHtml}<div class="exp-wrap">${profileData.experiences.map(e => `
+          <div class="exp-entry style-${design.expStyle}">
+            <div class="exp-head">
+              <div class="exp-role" data-editable="true">${escHtml(e.role)}</div>
+              ${e.period ? `<div class="exp-period" data-editable="true">${escHtml(e.period)}</div>` : ''}
+            </div>
+            ${e.company ? `<div class="exp-comp" data-editable="true">${escHtml(e.company)}</div>` : ''}
+            ${e.bullets && e.bullets.length ? `<ul class="exp-ul">${e.bullets.map(b => `<li data-editable="true">${escHtml(b)}</li>`).join('')}</ul>` : ''}
+          </div>`).join('')}</div></div>`;
+      }
+      if (secCfg.id === 'skills') {
+        if (!profileData.skills || !profileData.skills.length) return '';
+        let inner = '';
+        if (design.skillsStyle === 'table') {
+          inner = `<table class="skill-kv-table"><tbody>${profileData.skills.map(s => `<tr><td class="skill-kv-key" data-editable="true">${escHtml(s.category)}</td><td class="skill-kv-val" data-editable="true">${escHtml(s.items.join(', '))}</td></tr>`).join('')}</tbody></table>`;
+        } else if (design.skillsStyle === 'compact') {
+          inner = `<ul class="skill-compact-list">${profileData.skills.map(s => `<li data-editable="true"><strong>• ${escHtml(s.category)}:</strong> ${escHtml(s.items.join(', '))}</li>`).join('')}</ul>`;
+        } else {
+          inner = profileData.skills.map(s => `<div class="skill-tags-group"><div class="skill-cat-title" data-editable="true">${escHtml(s.category)}</div><div class="tag-row">${s.items.map(it => `<span class="sk-tag ${s.primary ? 'pri' : ''}" data-editable="true">${escHtml(it)}</span>`).join('')}</div></div>`).join('');
+        }
+        return `<div>${hHtml}${inner}</div>`;
+      }
+      if (secCfg.id === 'certs') {
+        if (!profileData.certs || !profileData.certs.length) return '';
+        return `<div>${hHtml}<div class="cert-stack">${profileData.certs.map(c => `<div class="cert-box"><div class="cert-name" data-editable="true">${escHtml(c.name)}</div>${c.issuer ? `<div class="cert-org" data-editable="true">${escHtml(c.issuer)}</div>` : ''}</div>`).join('')}</div></div>`;
+      }
+      if (secCfg.id === 'education') {
+        if (!profileData.education || !profileData.education.length) return '';
+        return `<div>${hHtml}<div class="edu-stack">${profileData.education.map(ed => `<div class="edu-box"><div class="edu-deg" data-editable="true">${escHtml(ed.degree)}</div>${ed.faculty ? `<div class="edu-fac" data-editable="true">${escHtml(ed.faculty)}</div>` : ''}</div>`).join('')}</div></div>`;
+      }
+      if (secCfg.type === 'custom') {
+        const lines = String(secCfg.content || '').split('\n').map(x => x.trim()).filter(Boolean);
+        if (!lines.length) return '';
+        const itemsHtml = lines.map(ln => /^[•\-*]/.test(ln)
+          ? `<li data-editable="true">${escHtml(ln.replace(/^[•\-*]\s*/, ''))}</li>`
+          : `<p class="summary-p" style="margin-bottom:4px;" data-editable="true">${escHtml(ln)}</p>`
+        ).join('');
+        const wrapped = lines.some(ln => /^[•\-*]/.test(ln)) ? `<ul class="exp-ul">${itemsHtml}</ul>` : itemsHtml;
+        return `<div>${hHtml}${wrapped}</div>`;
+      }
+      return '';
+    }
+
+    function renderFooterHtml(pg, totalPages) {
+      if (!design.showFooter) return '';
+      const L = LABELS[profileData.lang] || LABELS.th;
+      const pgSuffix = totalPages > 1 ? `  •  ${L.pageLabel} ${pg} / ${totalPages}` : '';
+      return `<footer class="doc-footer">
+        <span data-editable="true">${escHtml(profileData.footerLeft)}</span>
+        <span><span data-editable="true">${escHtml(profileData.footerRight)}</span>${escHtml(pgSuffix)}</span>
+      </footer>`;
+    }
+
+    function renderContactItemsHtml() {
+      const L = LABELS[profileData.lang] || LABELS.th;
+      const items = [];
+      if (profileData.email) items.push(`<span><strong style="color:var(--contact-label)">${escHtml(L.email)}:</strong> <span data-editable="true">${escHtml(profileData.email)}</span></span>`);
+      if (profileData.tel)   items.push(`<span><strong style="color:var(--contact-label)">${escHtml(L.tel)}:</strong> <span data-editable="true">${escHtml(profileData.tel)}</span></span>`);
+      if (design.showFax && profileData.fax) items.push(`<span><strong style="color:var(--contact-label)">${escHtml(L.fax)}:</strong> <span data-editable="true">${escHtml(profileData.fax)}</span></span>`);
+      return items.join('');
+    }
+
+    // ==================== MULTI-PAGE RENDERER ====================
+    function renderPage1Inner(p1Sections, totalPages) {
+      const d = profileData;
+      const L = LABELS[d.lang] || LABELS.th;
+      const roleCombined = d.roleSub ? `${escHtml(d.role)} &nbsp;|&nbsp; ${escHtml(d.roleSub)}` : escHtml(d.role);
+      const mainSecs = p1Sections.filter(s => s.column !== 'side');
+      const sideSecs = p1Sections.filter(s => s.column === 'side');
+
+      if (design.template === 'split') {
+        return `
+          <header class="tpl-header-banner">
+            <div style="display:flex;justify-content:space-between;align-items:center;gap:18px;">
+              <div style="display:flex;align-items:center;gap:16px;min-width:0;">
+                ${renderPhotoHtml()}
+                <div>
+                  <div class="tpl-badge" data-editable="true">${escHtml(d.docBadge)}</div>
+                  <h1 class="tpl-name" data-editable="true">${escHtml(d.name)}</h1>
+                  <div class="tpl-role" data-editable="true">${roleCombined}</div>
+                </div>
+              </div>
+              <div style="text-align:right;flex-shrink:0;display:flex;flex-direction:column;align-items:flex-end;">
+                ${renderLogoHtml()}
+                <div style="font-size:13px;font-weight:700;letter-spacing:0.5px;" data-editable="true">${escHtml(d.companyTop)}</div>
+                <div style="font-size:11.5px;color:var(--header-muted);margin-top:2px;" data-editable="true">${escHtml(d.companySub)}</div>
+              </div>
+            </div>
+            <div class="tpl-contact-strip">${renderContactItemsHtml()}</div>
+          </header>
+          <div class="tpl-split-grid">
+            <section class="tpl-split-main">${mainSecs.map(s => renderSingleSectionHtml(s)).join('')}</section>
+            <aside class="tpl-split-side">${sideSecs.map(s => renderSingleSectionHtml(s)).join('')}</aside>
+          </div>
+          ${renderFooterHtml(1, totalPages)}
+        `;
+      }
+
+      if (design.template === 'sidebar') {
+        return `
+          <div class="tpl-lside-grid">
+            <aside class="tpl-lside-panel">
+              <div style="display:flex;flex-direction:column;align-items:center;text-align:center;gap:8px;padding-bottom:12px;border-bottom:1px solid var(--lside-border);">
+                ${renderPhotoHtml()}
+                <h1 style="font-family:var(--doc-head-font);font-size:calc(20px * var(--font-scale) * var(--head-scale));font-weight:700;line-height:1.22;" data-editable="true">${escHtml(d.name)}</h1>
+                <div style="font-size:calc(12.2px * var(--font-scale));color:var(--lside-accent);font-weight:600;" data-editable="true">${escHtml(d.role)}</div>
+                ${d.roleSub ? `<div style="font-size:11px;color:var(--lside-muted);" data-editable="true">${escHtml(d.roleSub)}</div>` : ''}
+              </div>
+              <div style="display:flex;flex-direction:column;gap:5px;font-size:11.5px;padding-bottom:10px;border-bottom:1px solid var(--lside-border);">
+                ${d.email ? `<div><strong style="color:var(--lside-accent)">${escHtml(L.email)}:</strong> <span data-editable="true">${escHtml(d.email)}</span></div>` : ''}
+                ${d.tel ? `<div><strong style="color:var(--lside-accent)">${escHtml(L.tel)}:</strong> <span data-editable="true">${escHtml(d.tel)}</span></div>` : ''}
+                ${design.showFax && d.fax ? `<div><strong style="color:var(--lside-accent)">${escHtml(L.fax)}:</strong> <span data-editable="true">${escHtml(d.fax)}</span></div>` : ''}
+              </div>
+              ${sideSecs.map(s => renderSingleSectionHtml(s)).join('')}
+            </aside>
+            <section class="tpl-lside-main">
+              <div style="display:flex;justify-content:space-between;align-items:center;padding-bottom:10px;border-bottom:2px solid var(--primary);">
+                <div>
+                  <span style="font-size:10px;font-weight:700;text-transform:uppercase;letter-spacing:1px;color:var(--accent);" data-editable="true">${escHtml(d.docBadge)}</span>
+                  <div style="font-size:14px;font-weight:700;color:var(--primary);margin-top:2px;" data-editable="true">${escHtml(d.companyTop)} — ${escHtml(d.companySub)}</div>
+                </div>
+                ${renderLogoHtml()}
+              </div>
+              ${mainSecs.map(s => renderSingleSectionHtml(s)).join('')}
+            </section>
+          </div>
+          ${renderFooterHtml(1, totalPages)}
+        `;
+      }
+
+      if (design.template === 'classic') {
+        return `
+          <header class="tpl-tor-top">
+            <div>
+              <div style="font-size:10.5px;color:var(--badge-text);font-weight:700;text-transform:uppercase;letter-spacing:0.9px;" data-editable="true">${escHtml(d.docBadge)}</div>
+              <div style="font-size:16px;font-weight:700;margin-top:1px;" data-editable="true">${escHtml(d.companyTop)} | ${escHtml(d.companySub)}</div>
+            </div>
+            ${renderLogoHtml()}
+          </header>
+          <div class="tpl-tor-body">
+            <div class="tor-info-box">
+              <div class="tor-kv-grid">
+                <div class="tor-kv-row"><strong>${escHtml(L.name)}:</strong> <span data-editable="true" style="font-weight:700;font-size:calc(13.5px * var(--font-scale));">${escHtml(d.name)}</span></div>
+                <div class="tor-kv-row"><strong>${escHtml(L.role)}:</strong> <span data-editable="true" style="font-weight:600;">${escHtml(d.role)}</span></div>
+                <div class="tor-kv-row"><strong>${escHtml(L.email)}:</strong> <span data-editable="true">${escHtml(d.email)}</span></div>
+                <div class="tor-kv-row"><strong>${escHtml(L.tel)}:</strong> <span data-editable="true">${escHtml(d.tel)}</span></div>
+                ${design.showFax && d.fax ? `<div class="tor-kv-row"><strong>${escHtml(L.fax)}:</strong> <span data-editable="true">${escHtml(d.fax)}</span></div>` : ''}
+                <div class="tor-kv-row"><strong>${escHtml(L.company)}:</strong> <span data-editable="true">${escHtml(d.companyTop)}</span></div>
+              </div>
+              ${renderPhotoHtml('border-color:var(--primary);')}
+            </div>
+            ${p1Sections.map(s => renderSingleSectionHtml(s)).join('')}
+          </div>
+          ${renderFooterHtml(1, totalPages)}
+        `;
+      }
+
+      if (design.template === 'cards') {
+        return `
+          <div class="tpl-bento-canvas">
+            <header class="bento-header-card">
+              <div style="display:flex;justify-content:space-between;align-items:center;gap:14px;">
+                <div style="display:flex;align-items:center;gap:14px;">
+                  ${renderPhotoHtml()}
+                  <div>
+                    <div class="tpl-badge" data-editable="true">${escHtml(d.docBadge)}</div>
+                    <h1 class="tpl-name" data-editable="true">${escHtml(d.name)}</h1>
+                    <div class="tpl-role" data-editable="true">${roleCombined}</div>
+                  </div>
+                </div>
+                <div style="text-align:right;display:flex;flex-direction:column;align-items:flex-end;">
+                  ${renderLogoHtml()}
+                  <div style="font-size:12.5px;font-weight:700;" data-editable="true">${escHtml(d.companyTop)}</div>
+                  <div style="font-size:11px;color:var(--header-muted);" data-editable="true">${escHtml(d.companySub)}</div>
+                </div>
+              </div>
+              <div class="tpl-contact-strip" style="margin-top:10px;padding-top:8px;">${renderContactItemsHtml()}</div>
+            </header>
+            <div class="bento-grid">
+              <div class="bento-col">
+                ${mainSecs.map(s => { const h = renderSingleSectionHtml(s); return h ? `<div class="bento-card">${h}</div>` : ''; }).join('')}
+              </div>
+              <div class="bento-col">
+                ${sideSecs.map(s => { const h = renderSingleSectionHtml(s); return h ? `<div class="bento-card">${h}</div>` : ''; }).join('')}
+              </div>
+            </div>
+          </div>
+          ${renderFooterHtml(1, totalPages)}
+        `;
+      }
+
+      // 5. Minimalist
+      return `
+        <div class="tpl-minimal-wrap">
+          <header class="min-header">
+            <div style="display:flex;align-items:center;gap:16px;">
+              ${renderPhotoHtml('border-color:var(--primary);')}
+              <div>
+                <div style="font-size:10px;font-weight:700;text-transform:uppercase;letter-spacing:1.2px;color:var(--accent);" data-editable="true">${escHtml(d.docBadge)}</div>
+                <h1 style="font-family:var(--doc-head-font);font-size:calc(25px * var(--font-scale) * var(--head-scale));font-weight:800;color:var(--slate-900);line-height:1.15;margin-top:2px;" data-editable="true">${escHtml(d.name)}</h1>
+                <div style="font-size:13.2px;font-weight:600;color:var(--primary-mid);margin-top:3px;" data-editable="true">${roleCombined}</div>
+                <div style="display:flex;flex-wrap:wrap;gap:6px 18px;font-size:11.5px;color:var(--slate-600);margin-top:7px;">
+                  ${d.email ? `<span><strong>${escHtml(L.email)}:</strong> <span data-editable="true">${escHtml(d.email)}</span></span>` : ''}
+                  ${d.tel ? `<span><strong>${escHtml(L.tel)}:</strong> <span data-editable="true">${escHtml(d.tel)}</span></span>` : ''}
+                  ${design.showFax && d.fax ? `<span><strong>${escHtml(L.fax)}:</strong> <span data-editable="true">${escHtml(d.fax)}</span></span>` : ''}
+                </div>
+              </div>
+            </div>
+            <div style="text-align:right;display:flex;flex-direction:column;align-items:flex-end;">
+              ${renderLogoHtml()}
+              <div style="font-size:12.5px;font-weight:700;color:var(--primary);" data-editable="true">${escHtml(d.companyTop)}</div>
+              <div style="font-size:11px;color:var(--slate-500);" data-editable="true">${escHtml(d.companySub)}</div>
+            </div>
+          </header>
+          ${p1Sections.map(s => {
+            const body = renderSingleSectionHtml(s, false);
+            return body ? `<div class="min-row"><div class="min-row-label" data-editable="true">${escHtml(getSecDisplayTitle(s))}</div><div>${body}</div></div>` : '';
+          }).join('')}
+        </div>
+        ${renderFooterHtml(1, totalPages)}
+      `;
+    }
+
+    function renderSubpageInner(pg, pgSections, totalPages) {
+      const d = profileData;
+      const L = LABELS[d.lang] || LABELS.th;
+      const mainSecs = pgSections.filter(s => s.column !== 'side');
+      const sideSecs = pgSections.filter(s => s.column === 'side');
+
+      let bodyHtml = '';
+      if (!pgSections.length) {
+        bodyHtml = `<div class="empty-page-hint">
+          <div style="font-size:15px;font-weight:700;color:#334155;margin-bottom:6px;">📄 แผ่นที่ ${pg} พร้อมใช้งาน</div>
+          <p style="font-size:12.5px;margin-bottom:12px;">คุณสามารถเพิ่มหัวข้อใหม่ลงในหน้านี้ หรือย้ายหัวข้อจากหน้า 1 มายังหน้า ${pg} ได้ที่แท็บ <strong>"📑 หัวข้อ/หน้า"</strong></p>
+          <button type="button" class="btn btn-primary" onclick="openCustomSectionModal(${pg})">➕ เพิ่มหัวข้อใหม่ลงในหน้า ${pg}</button>
+        </div>`;
+      } else if (mainSecs.length && sideSecs.length) {
+        bodyHtml = `<div class="tpl-split-grid" style="margin:-20px -28px -16px;">
+          <section class="tpl-split-main">${mainSecs.map(s => renderSingleSectionHtml(s)).join('')}</section>
+          <aside class="tpl-split-side">${sideSecs.map(s => renderSingleSectionHtml(s)).join('')}</aside>
+        </div>`;
+      } else {
+        bodyHtml = pgSections.map(s => renderSingleSectionHtml(s)).join('');
+      }
+
+      return `
+        <header class="subpage-header">
+          <div>
+            <div style="font-size:14.5px;font-weight:700;" data-editable="true">${escHtml(d.name)} &nbsp;—&nbsp; <span style="font-weight:500;color:var(--header-subtext)">${escHtml(d.role)}</span></div>
+            <div style="font-size:11px;color:var(--header-muted);" data-editable="true">${escHtml(d.companyTop)} | ${escHtml(d.docBadge)}</div>
+          </div>
+          <div style="display:flex;align-items:center;gap:12px;">
+            ${renderLogoHtml()}
+            <span class="tpl-badge" style="margin:0;">${escHtml(L.pageLabel)} ${pg} / ${totalPages}</span>
+          </div>
+        </header>
+        <div class="subpage-body">${bodyHtml}</div>
+        ${renderFooterHtml(pg, totalPages)}
+      `;
+    }
+
+    // ==================== MASTER RENDER PIPELINE ====================
+    function renderAll() {
+      const root = document.documentElement.style;
+      const p = design.primary, a = design.accent;
+      const pDark = mixHex(p, '#000000', 0.32);
+      const pMid = mixHex(p, '#ffffff', 0.14);
+      const aLight = mixHex(a, '#ffffff', 0.15);
+      const aSoft = mixHex(a, '#ffffff', 0.92);
+      const aBorder = mixHex(a, '#ffffff', 0.72);
+      const aBrightText = mixHex(a, '#ffffff', 0.52);
+
+      root.setProperty('--primary', p);
+      root.setProperty('--primary-dark', pDark);
+      root.setProperty('--primary-mid', pMid);
+      root.setProperty('--accent', a);
+      root.setProperty('--accent-light', aLight);
+      root.setProperty('--accent-soft', aSoft);
+      root.setProperty('--accent-border', aBorder);
+
+      const fs = FONT_STACKS[design.fontMode] || FONT_STACKS.standard;
+      root.setProperty('--doc-body-font', fs.body);
+      root.setProperty('--doc-head-font', fs.head);
+      root.setProperty('--font-scale', ((design.fontScale || 100) / 100).toFixed(3));
+      root.setProperty('--head-scale', ((design.headingScale || 100) / 100).toFixed(3));
+      root.setProperty('--gap-scale', ((design.gapScale || 100) / 100).toFixed(3));
+
+      if (design.tone === 'dark') {
+        root.setProperty('--header-bg', `linear-gradient(135deg, ${pDark} 0%, ${p} 60%, ${pMid} 100%)`);
+        root.setProperty('--header-text', '#ffffff');
+        root.setProperty('--header-subtext', mixHex(a, '#ffffff', 0.68));
+        root.setProperty('--header-muted', '#cbd5e1');
+        root.setProperty('--header-divider', 'rgba(255, 255, 255, 0.15)');
+        root.setProperty('--badge-bg', rgbaStr(aLight, 0.2));
+        root.setProperty('--badge-text', aBrightText);
+        root.setProperty('--badge-border', rgbaStr(aBrightText, 0.35));
+        root.setProperty('--contact-label', aBrightText);
+        root.setProperty('--contact-text', '#e2e8f0');
+        root.setProperty('--sidebar-bg', '#f8fafc');
+        root.setProperty('--card-bg', '#f8fafc');
+        root.setProperty('--photo-ring', 'rgba(255, 255, 255, 0.85)');
+
+        root.setProperty('--lside-bg', `linear-gradient(180deg, ${pDark} 0%, ${p} 65%, ${pMid} 100%)`);
+        root.setProperty('--lside-text', '#ffffff');
+        root.setProperty('--lside-muted', '#cbd5e1');
+        root.setProperty('--lside-accent', aBrightText);
+        root.setProperty('--lside-card', 'rgba(255,255,255,0.09)');
+        root.setProperty('--lside-border', 'rgba(255,255,255,0.16)');
+      } else if (design.tone === 'soft') {
+        const sTop = mixHex(p, '#ffffff', 0.90), sEnd = mixHex(a, '#ffffff', 0.88);
+        root.setProperty('--header-bg', `linear-gradient(135deg, ${sTop} 0%, ${sEnd} 100%)`);
+        root.setProperty('--header-text', pDark);
+        root.setProperty('--header-subtext', a);
+        root.setProperty('--header-muted', '#475569');
+        root.setProperty('--header-divider', rgbaStr(p, 0.14));
+        root.setProperty('--badge-bg', '#ffffff');
+        root.setProperty('--badge-text', p);
+        root.setProperty('--badge-border', aBorder);
+        root.setProperty('--contact-label', p);
+        root.setProperty('--contact-text', '#1e293b');
+        root.setProperty('--sidebar-bg', mixHex(p, '#ffffff', 0.95));
+        root.setProperty('--card-bg', mixHex(a, '#ffffff', 0.96));
+        root.setProperty('--photo-ring', a);
+
+        root.setProperty('--lside-bg', `linear-gradient(180deg, ${sTop} 0%, ${sEnd} 100%)`);
+        root.setProperty('--lside-text', '#0f172a');
+        root.setProperty('--lside-muted', '#475569');
+        root.setProperty('--lside-accent', a);
+        root.setProperty('--lside-card', '#ffffff');
+        root.setProperty('--lside-border', aBorder);
+      } else {
+        root.setProperty('--header-bg', '#ffffff');
+        root.setProperty('--header-text', '#0f172a');
+        root.setProperty('--header-subtext', a);
+        root.setProperty('--header-muted', '#64748b');
+        root.setProperty('--header-divider', '#e2e8f0');
+        root.setProperty('--badge-bg', aSoft);
+        root.setProperty('--badge-text', p);
+        root.setProperty('--badge-border', aBorder);
+        root.setProperty('--contact-label', a);
+        root.setProperty('--contact-text', '#334155');
+        root.setProperty('--sidebar-bg', '#fafafa');
+        root.setProperty('--card-bg', '#ffffff');
+        root.setProperty('--photo-ring', p);
+
+        root.setProperty('--lside-bg', '#f8fafc');
+        root.setProperty('--lside-text', '#0f172a');
+        root.setProperty('--lside-muted', '#475569');
+        root.setProperty('--lside-accent', a);
+        root.setProperty('--lside-card', '#ffffff');
+        root.setProperty('--lside-border', '#e2e8f0');
+      }
+
+      // Compute active page count
+      const maxSecPage = design.sectionConfigs.filter(s => s.visible).reduce((m, s) => Math.max(m, Number(s.page) || 1), 1);
+      const totalPages = Math.max(Number(design.pageCount) || 1, maxSecPage);
+      design.pageCount = totalPages;
+
+      const stack = document.getElementById('pagesStack');
+      const pageCls = 'a4-page' + (design.autoHeight ? ' auto-height' : '');
+      const pagesHtml = [];
+
+      for (let pg = 1; pg <= totalPages; pg++) {
+        const pgSecs = design.sectionConfigs.filter(s => s.visible && (Number(s.page) || 1) === pg);
+        if (pg === 1) {
+          pagesHtml.push(`<article class="${pageCls}">${renderPage1Inner(pgSecs, totalPages)}</article>`);
+        } else {
+          pagesHtml.push(`<article class="${pageCls}">${renderSubpageInner(pg, pgSecs, totalPages)}</article>`);
+        }
+      }
+      stack.innerHTML = pagesHtml.join('');
+
+      if (isEditing) {
+        document.querySelectorAll('[data-editable="true"]').forEach(el => el.contentEditable = 'true');
+      }
+
+      syncPanelUI();
+      saveAll();
+    }
+
+    function syncPanelUI() {
+      document.body.classList.remove('dock-left', 'dock-right', 'dock-top', 'dock-hidden');
+      document.body.classList.add('dock-' + design.dock);
+      document.querySelectorAll('.dock-btn').forEach(b => b.classList.toggle('active', b.dataset.dock === design.dock));
+
+      ['roster', 'layout', 'font', 'media', 'sections'].forEach(t => {
+        const el = document.getElementById('stab-' + t);
+        if (el) el.style.display = design.studioTab === t ? 'flex' : 'none';
+      });
+      document.querySelectorAll('.subtab-btn').forEach(b => b.classList.toggle('active', b.dataset.stab === design.studioTab));
+
+      const activeName = (profileData && profileData.name) ? profileData.name : 'โปรไฟล์ใหม่';
+      const inRoster = teamRoster.some(r => r.id === currentPersonId);
+      document.getElementById('lblActivePerson').textContent = '👤 ' + activeName + (inRoster ? ' ✓' : '');
+      document.getElementById('lblRosterCount').textContent = teamRoster.length;
+      document.getElementById('valRosterTotal').textContent = teamRoster.length + ' คน';
+      renderRosterLists();
+
+      document.querySelectorAll('#tplGroup .tpl-option').forEach(b => b.classList.toggle('selected', b.dataset.tpl === design.template));
+      document.querySelectorAll('#toneGroup .seg-btn').forEach(b => b.classList.toggle('selected', b.dataset.val === design.tone));
+      document.querySelectorAll('#shapeGroup .seg-btn').forEach(b => b.classList.toggle('selected', b.dataset.val === design.photoShape));
+      document.querySelectorAll('#logoBgGroup .seg-btn').forEach(b => b.classList.toggle('selected', b.dataset.val === design.logoBg));
+      document.querySelectorAll('#skillsStyleGroup .seg-btn').forEach(b => b.classList.toggle('selected', b.dataset.val === design.skillsStyle));
+      document.querySelectorAll('#expStyleGroup .seg-btn').forEach(b => b.classList.toggle('selected', b.dataset.val === design.expStyle));
+      document.querySelectorAll('#capStyleGroup .seg-btn').forEach(b => b.classList.toggle('selected', b.dataset.val === design.capStyle));
+
+      document.getElementById('primaryPicker').value = design.primary;
+      document.getElementById('accentPicker').value = design.accent;
+      document.getElementById('chkAutoHeight').checked = !!design.autoHeight;
+      document.getElementById('chkShowFax').checked = design.showFax !== false;
+      document.getElementById('chkShowFooter').checked = design.showFooter !== false;
+      document.getElementById('selFontMode').value = design.fontMode;
+
+      document.getElementById('rngFontScale').value = design.fontScale;
+      document.getElementById('valFontScale').textContent = design.fontScale + '%';
+      document.getElementById('rngHeadScale').value = design.headingScale;
+      document.getElementById('valHeadScale').textContent = design.headingScale + '%';
+      document.getElementById('rngGapScale').value = design.gapScale;
+      document.getElementById('valGapScale').textContent = design.gapScale + '%';
+
+      document.getElementById('rngPhotoSize').value = design.photoSize;
+      document.getElementById('valPhotoSize').textContent = design.photoSize + ' px';
+      document.getElementById('rngPhotoZoom').value = design.photoZoom;
+      document.getElementById('valPhotoZoom').textContent = design.photoZoom + '%';
+      document.getElementById('rngPhotoPos').value = design.photoPos;
+      document.getElementById('valPhotoPos').textContent = design.photoPos + '%';
+      document.getElementById('rngLogoSize').value = design.logoSize;
+      document.getElementById('valLogoSize').textContent = design.logoSize + ' px';
+
+      document.getElementById('lblPgCount').textContent = design.pageCount;
+      document.getElementById('valPageInfo').textContent = design.pageCount + ' หน้า';
+
+      renderSectionManagerList();
+    }
+
+    function renderSectionManagerList() {
+      const container = document.getElementById('secMgrList');
+      container.innerHTML = design.sectionConfigs.map((sec, idx) => {
+        const displayTitle = getSecDisplayTitle(sec);
+        const pageOpts = [];
+        for (let p = 1; p <= design.pageCount; p++) {
+          pageOpts.push(`<option value="${p}" ${(Number(sec.page) || 1) === p ? 'selected' : ''}>หน้า ${p}</option>`);
+        }
+        return `<div class="sec-mgr-item">
+          <div class="sec-mgr-top">
+            <input type="checkbox" ${sec.visible ? 'checked' : ''} onchange="updateSecProp(${idx}, 'visible', this.checked)" style="accent-color:#0ea5e9;cursor:pointer;" />
+            <input type="text" value="${escHtml(displayTitle)}" onchange="updateSecTitle(${idx}, this.value)" title="พิมพ์เปลี่ยนชื่อหัวข้อที่แสดงบนฟอร์ม" />
+            <button type="button" class="icon-btn" onclick="moveSec(${idx}, -1)" title="เลื่อนขึ้น">↑</button>
+            <button type="button" class="icon-btn" onclick="moveSec(${idx}, 1)" title="เลื่อนลง">↓</button>
+          </div>
+          <div class="sec-mgr-meta">
+            <div style="display:flex;gap:5px;align-items:center;">
+              <select class="mini-select" onchange="updateSecProp(${idx}, 'column', this.value)">
+                <option value="main" ${sec.column !== 'side' ? 'selected' : ''}>คอลัมน์หลัก</option>
+                <option value="side" ${sec.column === 'side' ? 'selected' : ''}>แถบข้าง</option>
+              </select>
+              <select class="mini-select" onchange="updateSecProp(${idx}, 'page', Number(this.value))">
+                ${pageOpts.join('')}
+              </select>
+            </div>
+            ${sec.type === 'custom' ? `<div style="display:flex;gap:4px;"><button type="button" class="icon-btn" onclick="editCustomSec('${sec.id}')">แก้เนื้อหา</button><button type="button" class="icon-btn" style="color:#fca5a5;" onclick="deleteCustomSec('${sec.id}')">ลบ</button></div>` : ''}
+          </div>
+        </div>`;
+      }).join('');
+    }
+
+    // ==================== ACTIONS & HANDLERS ====================
+    function setDock(dock) { design.dock = dock; syncPanelUI(); saveAll(); }
+    function setStudioTab(tab) { design.studioTab = tab; syncPanelUI(); saveAll(); }
+    function setOpt(key, val) { design[key] = val; renderAll(); }
+
+    function applyPreset(key, btnEl) {
+      const pr = PRESETS[key];
+      if (!pr) return;
+      design.primary = pr.primary;
+      design.accent = pr.accent;
+      document.querySelectorAll('#swatchList .swatch').forEach(s => s.classList.remove('selected'));
+      if (btnEl) btnEl.classList.add('selected');
+      renderAll();
+    }
+
+    function onCustomColor() {
+      design.primary = document.getElementById('primaryPicker').value;
+      design.accent = document.getElementById('accentPicker').value;
+      document.querySelectorAll('#swatchList .swatch').forEach(s => s.classList.remove('selected'));
+      renderAll();
+    }
+
+    function resetTypography() {
+      design.fontScale = 100;
+      design.headingScale = 100;
+      design.gapScale = 100;
+      renderAll();
+    }
+
+    function addPage() {
+      design.pageCount = (Number(design.pageCount) || 1) + 1;
+      renderAll();
+      showToast(`➕ เพิ่มแผ่นที่ ${design.pageCount} แล้ว (ย้ายหรือเพิ่มหัวข้อลงหน้า ${design.pageCount} ได้เลย)`);
+    }
+
+    function removePage() {
+      if (design.pageCount <= 1) {
+        showToast('ต้องมีอย่างน้อย 1 หน้าครับ');
+        return;
+      }
+      const removedPg = design.pageCount;
+      design.pageCount -= 1;
+      design.sectionConfigs.forEach(s => {
+        if ((Number(s.page) || 1) > design.pageCount) s.page = design.pageCount;
+      });
+      renderAll();
+      showToast(`➖ ลบแผ่นที่ ${removedPg} แล้ว`);
+    }
+
+    function updateSecProp(idx, prop, val) {
+      if (!design.sectionConfigs[idx]) return;
+      design.sectionConfigs[idx][prop] = val;
+      renderAll();
+    }
+
+    function updateSecTitle(idx, newTitle) {
+      const sec = design.sectionConfigs[idx];
+      if (!sec) return;
+      if (sec.type === 'custom') sec.title = newTitle.trim();
+      else sec.customTitle = newTitle.trim();
+      renderAll();
+    }
+
+    function moveSec(idx, dir) {
+      const target = idx + dir;
+      if (target < 0 || target >= design.sectionConfigs.length) return;
+      const tmp = design.sectionConfigs[idx];
+      design.sectionConfigs[idx] = design.sectionConfigs[target];
+      design.sectionConfigs[target] = tmp;
+      renderAll();
+    }
+
+    function openCustomSectionModal(defaultPg) {
+      editingCustomSecId = null;
+      document.getElementById('csTitle').value = '';
+      document.getElementById('csContent').value = '';
+      document.getElementById('csCol').value = 'main';
+      populateCsPageSelect(defaultPg || design.pageCount);
+      document.getElementById('customSecModal').classList.add('open');
+    }
+
+    function editCustomSec(id) {
+      const sec = design.sectionConfigs.find(s => s.id === id);
+      if (!sec) return;
+      editingCustomSecId = id;
+      document.getElementById('csTitle').value = sec.title || '';
+      document.getElementById('csContent').value = sec.content || '';
+      document.getElementById('csCol').value = sec.column || 'main';
+      populateCsPageSelect(sec.page || 1);
+      document.getElementById('customSecModal').classList.add('open');
+    }
+
+    function populateCsPageSelect(selectedPg) {
+      const sel = document.getElementById('csPage');
+      const maxP = Math.max(design.pageCount, selectedPg || 1);
+      let opts = '';
+      for (let p = 1; p <= maxP; p++) {
+        opts += `<option value="${p}" ${p === selectedPg ? 'selected' : ''}>หน้า ${p}</option>`;
+      }
+      sel.innerHTML = opts;
+    }
+
+    function closeCustomSecModal() {
+      document.getElementById('customSecModal').classList.remove('open');
+    }
+
+    function saveCustomSection() {
+      const title = document.getElementById('csTitle').value.trim() || 'หัวข้อเพิ่มเติม';
+      const content = document.getElementById('csContent').value.trim();
+      const column = document.getElementById('csCol').value;
+      const page = Number(document.getElementById('csPage').value) || 1;
+
+      if (editingCustomSecId) {
+        const sec = design.sectionConfigs.find(s => s.id === editingCustomSecId);
+        if (sec) { sec.title = title; sec.content = content; sec.column = column; sec.page = page; }
+      } else {
+        design.sectionConfigs.push({
+          id: 'custom_' + Date.now(),
+          type: 'custom',
+          visible: true,
+          title,
+          content: content || '- รายละเอียดเพิ่มเติม',
+          column,
+          page
+        });
+      }
+      closeCustomSecModal();
+      renderAll();
+      showToast('✅ บันทึกหัวข้อบนฟอร์มเรียบร้อยแล้ว');
+    }
+
+    function deleteCustomSec(id) {
+      design.sectionConfigs = design.sectionConfigs.filter(s => s.id !== id);
+      renderAll();
+    }
+
+    function clearPhoto() { design.photoData = ''; document.getElementById('photoInput').value = ''; renderAll(); }
+    function clearLogo()  { design.logoData = '';  document.getElementById('logoInput').value = '';  renderAll(); }
+
+    function toggleEdit() {
+      isEditing = !isEditing;
+      document.body.classList.toggle('edit-mode', isEditing);
+      const btn = document.getElementById('editBtn');
+      btn.classList.toggle('active', isEditing);
+      btn.textContent = isEditing ? '✅ เสร็จสิ้น' : '✏️ แก้บนกระดาษ';
+      document.querySelectorAll('[data-editable="true"]').forEach(el => {
+        el.contentEditable = isEditing ? 'true' : 'false';
+      });
+    }
+
+    // ==================== DOCX EXPORT ====================
+    function exportToDocx() {
+      const fn = triggerDocxDownload(profileData, design);
+      showToast('📥 ดาวน์โหลดไฟล์ ' + fn + ' เรียบร้อยแล้ว');
+    }
+
+    function exportFromModalDocx() {
+      const isPasteActive = document.getElementById('tabPaste').style.display !== 'none';
+      if (isPasteActive) {
+        const raw = document.getElementById('rawPasteInput').value.trim();
+        if (raw) {
+          profileData = parseSmartProfileText(raw, {
+            autoPolish: document.getElementById('chkAutoPolish').checked,
+            lang: document.getElementById('selParseLang').value
+          });
+          renderAll();
+        }
+      } else {
+        applyFormChanges();
+      }
+      exportToDocx();
+    }
+
+    // ==================== SMART PASTE & FORM MODAL ====================
+    function openModal(tab) {
+      populateFormFromData();
+      document.getElementById('dataModal').classList.add('open');
+      switchModalTab(tab || 'paste');
+    }
+    function closeModal() { document.getElementById('dataModal').classList.remove('open'); }
+
+    function switchModalTab(tab) {
+      const isPaste = tab === 'paste';
+      document.getElementById('tabPaste').style.display = isPaste ? 'block' : 'none';
+      document.getElementById('tabForm').style.display = isPaste ? 'none' : 'block';
+      document.getElementById('tabBtnPaste').classList.toggle('active', isPaste);
+      document.getElementById('tabBtnForm').classList.toggle('active', !isPaste);
+      document.getElementById('btnApplyPaste').style.display = isPaste ? 'inline-flex' : 'none';
+      document.getElementById('btnApplyForm').style.display = isPaste ? 'none' : 'inline-flex';
+      if (!isPaste) populateFormFromData();
+    }
+
+    function fillSampleText() { document.getElementById('rawPasteInput').value = SAMPLE_RAW_TH; }
+
+    function applySmartPaste() {
+      const raw = document.getElementById('rawPasteInput').value.trim();
+      if (!raw) { showToast('⚠️ กรุณาวางข้อความในช่องก่อนกดแยกข้อมูลครับ'); return; }
+      const saveNew = document.getElementById('chkSaveAsNewPerson') && document.getElementById('chkSaveAsNewPerson').checked;
+      if (saveNew) {
+        // Save current person snapshot before switching to a fresh person
+        if (profileData && profileData.name && !/^xxxxxx/i.test(profileData.name)) {
+          upsertPersonInRoster(currentPersonId, profileData, design);
+        }
+        currentPersonId = 'person_' + Date.now() + '_' + Math.random().toString(36).slice(2, 6);
+        design.photoData = ''; // Clear previous person's photo while keeping company logo & theme!
+      }
+      profileData = parseSmartProfileText(raw, {
+        autoPolish: document.getElementById('chkAutoPolish').checked,
+        lang: document.getElementById('selParseLang').value
+      });
+      if (saveNew) {
+        upsertPersonInRoster(currentPersonId, profileData, design);
+      }
+      renderAll();
+      closeModal();
+      showToast(`✅ กรอกและบันทึกข้อมูลสำเร็จ: ${profileData.name || 'บุคลากร'} (รวมในคลัง ${teamRoster.length} คน)`);
+    }
+
+    function populateFormFromData() {
+      const d = profileData;
+      document.getElementById('fName').value = d.name || '';
+      document.getElementById('fRole').value = d.role || '';
+      document.getElementById('fRoleSub').value = d.roleSub || '';
+      document.getElementById('fCompTop').value = d.companyTop || '';
+      document.getElementById('fCompSub').value = d.companySub || '';
+      document.getElementById('fEmail').value = d.email || '';
+      document.getElementById('fTel').value = d.tel || '';
+      document.getElementById('fFax').value = d.fax || '';
+      document.getElementById('fSummary').value = d.summary || '';
+      document.getElementById('fCaps').value = (d.capabilities || []).map(c => c.desc ? `${c.title} : ${c.desc}` : c.title).join('\n');
+      document.getElementById('fSkills').value = (d.skills || []).map(s => `${s.category} : ${s.items.join(', ')}`).join('\n');
+      document.getElementById('fExp').value = (d.experiences || []).map(e => [`${e.role} | ${e.period}`, e.company, ...(e.bullets || []).map(b => '- ' + b)].filter(Boolean).join('\n')).join('\n\n');
+      document.getElementById('fCerts').value = (d.certs || []).map(c => c.issuer ? `${c.name} | ${c.issuer}` : c.name).join('\n');
+      document.getElementById('fEdu').value = (d.education || []).map(ed => ed.faculty ? `${ed.degree} | ${ed.faculty}` : ed.degree).join('\n');
+    }
+
+    function applyFormChanges() {
+      profileData.name = document.getElementById('fName').value.trim();
+      profileData.role = document.getElementById('fRole').value.trim();
+      profileData.roleSub = document.getElementById('fRoleSub').value.trim();
+      profileData.companyTop = document.getElementById('fCompTop').value.trim();
+      profileData.companySub = document.getElementById('fCompSub').value.trim();
+      profileData.email = document.getElementById('fEmail').value.trim();
+      profileData.tel = document.getElementById('fTel').value.trim();
+      profileData.fax = document.getElementById('fFax').value.trim();
+      profileData.summary = document.getElementById('fSummary').value.trim();
+      profileData.capabilities = document.getElementById('fCaps').value.split('\n').map(l => l.trim()).filter(Boolean).map(l => {
+        const i = l.indexOf(':'); return i > 0 ? { title: l.slice(0, i).trim(), desc: l.slice(i + 1).trim() } : { title: l, desc: '' };
+      });
+      profileData.skills = document.getElementById('fSkills').value.split('\n').map(l => l.trim()).filter(Boolean).map((l, idx) => {
+        const i = l.indexOf(':');
+        return i > 0 ? { category: l.slice(0, i).trim(), items: l.slice(i + 1).split(',').map(x => x.trim()).filter(Boolean), primary: idx < 2 } : { category: 'Skills', items: l.split(',').map(x => x.trim()).filter(Boolean), primary: idx === 0 };
+      });
+      profileData.experiences = document.getElementById('fExp').value.trim().split(/\n\s*\n/).map(blk => {
+        const ls = blk.split('\n').map(l => l.trim()).filter(Boolean);
+        if (!ls.length) return null;
+        const p = ls[0].split('|').map(x => x.trim());
+        let comp = '', buls = [];
+        for (let i = 1; i < ls.length; i++) {
+          if (/^[•\-*]/.test(ls[i])) buls.push(ls[i].replace(/^[•\-*]\s*/, '').trim());
+          else if (!comp) comp = ls[i];
+          else buls.push(ls[i]);
+        }
+        return { role: p[0] || '', period: p[1] || '', company: comp, bullets: buls };
+      }).filter(Boolean);
+      profileData.certs = document.getElementById('fCerts').value.split('\n').map(l => l.trim()).filter(Boolean).map(l => { const p = l.split('|').map(x => x.trim()); return { name: p[0] || '', issuer: p[1] || '' }; });
+      profileData.education = document.getElementById('fEdu').value.split('\n').map(l => l.trim()).filter(Boolean).map(l => { const p = l.split('|').map(x => x.trim()); return { degree: p[0] || '', faculty: p[1] || '' }; });
+      renderAll();
+      closeModal();
+      showToast('💾 บันทึกข้อมูลลง Template แล้ว');
+    }
+
+    function resetDefaultData() {
+      profileData = JSON.parse(JSON.stringify(DEFAULT_DATA_TH));
+      design.sectionConfigs = createDefaultSectionConfigs('th');
+      design.pageCount = 1;
+      populateFormFromData();
+      renderAll();
+      showToast('↺ คืนค่าข้อมูลเริ่มต้นแล้ว');
+    }
+
+    // ==================== IMAGE CONVERSION (PNG NORMALIZATION FOR DOCX) ====================
+    function normalizeImageFileToPngDataUrl(file, callback) {
+      const reader = new FileReader();
+      reader.onload = function (ev) {
+        const img = new Image();
+        img.onload = function () {
+          try {
+            const canvas = document.createElement('canvas');
+            const maxDim = 600;
+            let w = img.naturalWidth || 300, h = img.naturalHeight || 300;
+            if (w > maxDim || h > maxDim) {
+              const r = Math.min(maxDim / w, maxDim / h);
+              w = Math.round(w * r); h = Math.round(h * r);
+            }
+            canvas.width = w; canvas.height = h;
+            const ctx = canvas.getContext('2d');
+            ctx.drawImage(img, 0, 0, w, h);
+            callback(canvas.toDataURL('image/png'));
+          } catch (_) {
+            callback(ev.target.result);
+          }
+        };
+        img.onerror = () => callback(ev.target.result);
+        img.src = ev.target.result;
+      };
+      reader.readAsDataURL(file);
+    }
+
+    document.getElementById('photoInput').addEventListener('change', function (e) {
+      const f = e.target.files && e.target.files[0];
+      if (!f) return;
+      normalizeImageFileToPngDataUrl(f, dataUrl => {
+        design.photoData = dataUrl;
+        if (design.photoShape === 'hidden') design.photoShape = 'circle';
+        renderAll();
+      });
+    });
+
+    document.getElementById('logoInput').addEventListener('change', function (e) {
+      const f = e.target.files && e.target.files[0];
+      if (!f) return;
+      normalizeImageFileToPngDataUrl(f, dataUrl => {
+        design.logoData = dataUrl;
+        renderAll();
+      });
+    });
+
+    // ==================== MULTI-PERSON ROSTER & JSON FILE SAVE/LOAD ====================
+    function upsertPersonInRoster(id, pData, dsg) {
+      const snap = createPersonSnapshot(id, pData, dsg);
+      const idx = teamRoster.findIndex(r => r.id === snap.id);
+      if (idx >= 0) teamRoster[idx] = snap;
+      else teamRoster.unshift(snap);
+      storageSet(ROSTER_KEY, teamRoster);
+      return snap;
+    }
+
+    function saveCurrentToRoster(asNew) {
+      if (asNew || !currentPersonId) {
+        currentPersonId = 'person_' + Date.now() + '_' + Math.random().toString(36).slice(2, 6);
+      }
+      const snap = upsertPersonInRoster(currentPersonId, profileData, design);
+      currentPersonId = snap.id;
+      renderAll();
+      showToast(`💾 บันทึก "${profileData.name || 'โปรไฟล์'}" เก็บในคลังเรียบร้อย (รวม ${teamRoster.length} คน)`);
+    }
+
+    function startNewPersonPrompt() {
+      // Auto-save existing person if already in roster
+      if (teamRoster.some(r => r.id === currentPersonId)) {
+        upsertPersonInRoster(currentPersonId, profileData, design);
+      }
+      currentPersonId = 'person_' + Date.now() + '_' + Math.random().toString(36).slice(2, 6);
+      const keepCompanyTop = profileData.companyTop;
+      const keepCompanySub = profileData.companySub;
+      const keepFooterLeft = profileData.footerLeft;
+      const keepFooterRight = profileData.footerRight;
+      const keepLang = profileData.lang || 'th';
+
+      profileData = {
+        lang: keepLang,
+        docBadge: keepLang === 'en' ? 'Personnel Qualification Profile' : 'เอกสารแนะนำคุณสมบัติบุคลากร • Personnel Qualification Profile',
+        name: 'ชื่อ-นามสกุล บุคลากรใหม่',
+        role: 'ตำแหน่งงาน',
+        roleSub: '',
+        companyTop: keepCompanyTop,
+        companySub: keepCompanySub,
+        email: '',
+        tel: '',
+        fax: '',
+        summary: '',
+        capabilities: [],
+        experiences: [],
+        skills: [],
+        certs: [],
+        education: [],
+        customSections: [],
+        footerLeft: keepFooterLeft,
+        footerRight: keepFooterRight
+      };
+      design.photoData = ''; // Clear previous person's photo, keep company logo & theme!
+      design.pageCount = 1;
+      design.sectionConfigs = createDefaultSectionConfigs(keepLang);
+      renderAll();
+      document.getElementById('rawPasteInput').value = '';
+      openModal('paste');
+      showToast('✨ เตรียมหน้าสำหรับคนใหม่แล้ว (คงโลโก้และธีมสีเดิมไว้ให้) วางข้อความได้เลยครับ');
+    }
+
+    function loadPersonFromRoster(id) {
+      const rec = teamRoster.find(r => r.id === id);
+      if (!rec) return;
+      currentPersonId = rec.id;
+      profileData = JSON.parse(JSON.stringify(rec.profileData));
+      if (rec.personDesign) {
+        const keepDock = design.dock;
+        const keepTab = design.studioTab;
+        Object.assign(design, JSON.parse(JSON.stringify(rec.personDesign)));
+        design.dock = keepDock;
+        design.studioTab = keepTab;
+      }
+      renderAll();
+      closeRosterModal();
+      showToast(`📂 เปิดข้อมูลของ "${profileData.name}" เรียบร้อยแล้ว`);
+    }
+
+    function duplicatePersonInRoster(id) {
+      const rec = teamRoster.find(r => r.id === id);
+      if (!rec) return;
+      const copyData = JSON.parse(JSON.stringify(rec.profileData));
+      copyData.name = (copyData.name || 'Profile') + ' (สำเนา)';
+      const newId = 'person_' + Date.now() + '_' + Math.random().toString(36).slice(2, 6);
+      const snap = {
+        id: newId,
+        updatedAt: new Date().toISOString(),
+        profileData: copyData,
+        personDesign: JSON.parse(JSON.stringify(rec.personDesign || design))
+      };
+      teamRoster.unshift(snap);
+      storageSet(ROSTER_KEY, teamRoster);
+      renderRosterLists();
+      syncPanelUI();
+      showToast('📋 ทำสำเนาโปรไฟล์เรียบร้อยแล้ว');
+    }
+
+    function deletePersonFromRoster(id) {
+      const rec = teamRoster.find(r => r.id === id);
+      if (!rec) return;
+      teamRoster = teamRoster.filter(r => r.id !== id);
+      storageSet(ROSTER_KEY, teamRoster);
+      renderRosterLists();
+      syncPanelUI();
+      showToast('🗑️ ลบรายชื่อออกจากคลังแล้ว');
+    }
+
+    function exportPersonDocxById(id) {
+      const rec = teamRoster.find(r => r.id === id);
+      if (!rec) return;
+      const fn = triggerDocxDownload(rec.profileData, rec.personDesign || design);
+      showToast('📥 ดาวน์โหลด ' + fn + ' เรียบร้อยแล้ว');
+    }
+
+    function exportPersonJsonById(id) {
+      const rec = teamRoster.find(r => r.id === id);
+      if (!rec) return;
+      const fname = 'Profile_Data_' + makeSafeFilename(rec.profileData.name, 'Person') + '.json';
+      downloadJsonFile({ format: 'baycoms_profile_v4', type: 'single', record: rec }, fname);
+      showToast('💾 บันทึกไฟล์ ' + fname + ' ลงเครื่องแล้ว');
+    }
+
+    function exportCurrentPersonJson() {
+      const snap = createPersonSnapshot(currentPersonId, profileData, design);
+      const fname = 'Profile_Data_' + makeSafeFilename(profileData.name, 'Person') + '.json';
+      downloadJsonFile({ format: 'baycoms_profile_v4', type: 'single', record: snap }, fname);
+      showToast('💾 บันทึกไฟล์ข้อมูล ' + fname + ' ลงเครื่องเรียบร้อยแล้ว');
+    }
+
+    function exportAllRosterJson() {
+      // Ensure current active person is also included/updated
+      upsertPersonInRoster(currentPersonId, profileData, design);
+      const dateTag = new Date().toISOString().slice(0, 10);
+      const fname = `Team_Profiles_All_${teamRoster.length}persons_${dateTag}.json`;
+      downloadJsonFile({
+        format: 'baycoms_profile_v4',
+        type: 'roster_bundle',
+        exportedAt: new Date().toISOString(),
+        count: teamRoster.length,
+        records: teamRoster
+      }, fname);
+      renderAll();
+      showToast(`📦 บันทึกไฟล์รวมทั้งทีม (${teamRoster.length} คน) เป็น ${fname} แล้ว`);
+    }
+
+    document.getElementById('jsonFileInput').addEventListener('change', async function (e) {
+      const files = Array.from(e.target.files || []);
+      if (!files.length) return;
+      let importedCount = 0;
+      let lastLoadedId = null;
+
+      for (const file of files) {
+        try {
+          const text = await file.text();
+          const parsed = JSON.parse(text);
+          if (parsed && parsed.type === 'roster_bundle' && Array.isArray(parsed.records)) {
+            for (const rec of parsed.records) {
+              if (!rec || !rec.profileData) continue;
+              const id = rec.id || ('person_' + Date.now() + '_' + Math.random().toString(36).slice(2, 6));
+              const existingIdx = teamRoster.findIndex(r => r.id === id);
+              if (existingIdx >= 0) teamRoster[existingIdx] = rec;
+              else teamRoster.push(rec);
+              lastLoadedId = id;
+              importedCount++;
+            }
+          } else if (parsed && parsed.record && parsed.record.profileData) {
+            const rec = parsed.record;
+            const id = rec.id || ('person_' + Date.now() + '_' + Math.random().toString(36).slice(2, 6));
+            rec.id = id;
+            const existingIdx = teamRoster.findIndex(r => r.id === id);
+            if (existingIdx >= 0) teamRoster[existingIdx] = rec;
+            else teamRoster.unshift(rec);
+            lastLoadedId = id;
+            importedCount++;
+          } else if (parsed && parsed.name && Array.isArray(parsed.skills)) {
+            // Raw profileData JSON fallback
+            const snap = createPersonSnapshot(null, parsed, design);
+            teamRoster.unshift(snap);
+            lastLoadedId = snap.id;
+            importedCount++;
+          }
+        } catch (err) {
+          console.error('JSON import error:', err);
+        }
+      }
+      e.target.value = '';
+
+      if (importedCount > 0) {
+        await storageSet(ROSTER_KEY, teamRoster);
+        if (lastLoadedId) loadPersonFromRoster(lastLoadedId);
+        showToast(`📂 เปิดและนำเข้าข้อมูลสำเร็จ ${importedCount} โปรไฟล์!`);
+      } else {
+        showToast('⚠️ รูปแบบไฟล์ .json ไม่ถูกต้อง หรือไม่พบข้อมูลโปรไฟล์');
+      }
+    });
+
+    function openRosterModal() {
+      renderRosterLists();
+      document.getElementById('rosterModal').classList.add('open');
+    }
+    function closeRosterModal() {
+      document.getElementById('rosterModal').classList.remove('open');
+    }
+
+    function renderRosterCardHtml(rec, compact) {
+      const pd = rec.profileData || {};
+      const ds = rec.personDesign || {};
+      const isCur = rec.id === currentPersonId;
+      const initials = String(pd.name || 'P').trim().slice(0, 2).toUpperCase();
+      const allSkills = (pd.skills || []).flatMap(s => s.items || []).slice(0, 4).join(', ');
+      const timeStr = formatThaiDateTime(rec.updatedAt);
+
+      return `<div class="roster-card ${isCur ? 'current' : ''}">
+        <div style="display:flex;align-items:center;gap:9px;">
+          <div class="roster-avatar">
+            ${ds.photoData ? `<img src="${ds.photoData}" alt="" />` : escHtml(initials)}
+          </div>
+          <div style="flex:1;min-width:0;">
+            <div style="display:flex;align-items:center;gap:5px;">
+              <strong style="font-size:12.5px;color:#f8fafc;white-space:nowrap;overflow:hidden;text-overflow:ellipsis;">${escHtml(pd.name || 'ไม่ระบุชื่อ')}</strong>
+              <span style="font-size:10px;padding:1px 5px;border-radius:4px;background:rgba(14,165,233,0.2);color:#7dd3fc;font-weight:700;">${(pd.lang || 'th').toUpperCase()}</span>
+            </div>
+            <div style="font-size:11px;color:#94a3b8;white-space:nowrap;overflow:hidden;text-overflow:ellipsis;">${escHtml(pd.role || '')}${pd.companyTop ? ' • ' + escHtml(pd.companyTop) : ''}</div>
+          </div>
+        </div>
+        ${allSkills ? `<div style="font-size:10.8px;color:#cbd5e1;white-space:nowrap;overflow:hidden;text-overflow:ellipsis;">🔧 ${escHtml(allSkills)}</div>` : ''}
+        <div style="display:flex;align-items:center;justify-content:space-between;gap:4px;padding-top:4px;border-top:1px solid rgba(255,255,255,0.08);">
+          <span style="font-size:10px;color:#64748b;">${isCur ? '🟢 กำลังเปิดอยู่' : escHtml(timeStr)}</span>
+          <div style="display:flex;gap:4px;flex-wrap:wrap;">
+            <button type="button" class="icon-btn" style="background:#0284c7;border-color:#38bdf8;color:#fff;font-weight:700;" onclick="loadPersonFromRoster('${rec.id}')">📂 เปิด</button>
+            <button type="button" class="icon-btn" onclick="exportPersonDocxById('${rec.id}')" title="Export Word .docx">📥 .docx</button>
+            ${!compact ? `<button type="button" class="icon-btn" onclick="exportPersonJsonById('${rec.id}')" title="Save ไฟล์ .json">💾 .json</button>` : ''}
+            <button type="button" class="icon-btn" onclick="duplicatePersonInRoster('${rec.id}')" title="ทำสำเนา">📋</button>
+            <button type="button" class="icon-btn" style="color:#fca5a5;" onclick="deletePersonFromRoster('${rec.id}')" title="ลบ">🗑️</button>
+          </div>
+        </div>
+      </div>`;
+    }
+
+    function renderRosterLists() {
+      const qSide = (document.getElementById('sideRosterSearch')?.value || '').trim().toLowerCase();
+      const qModal = (document.getElementById('modalRosterSearch')?.value || '').trim().toLowerCase();
+
+      function filterRecs(q) {
+        if (!q) return teamRoster;
+        return teamRoster.filter(r => {
+          const pd = r.profileData || {};
+          const hay = [
+            pd.name, pd.role, pd.roleSub, pd.companyTop, pd.email,
+            ...(pd.skills || []).flatMap(s => [s.category, ...(s.items || [])]),
+            ...(pd.certs || []).map(c => c.name)
+          ].join(' ').toLowerCase();
+          return hay.includes(q);
+        });
+      }
+
+      const sideEl = document.getElementById('sideRosterList');
+      if (sideEl) {
+        const list = filterRecs(qSide);
+        sideEl.innerHTML = list.length
+          ? list.map(r => renderRosterCardHtml(r, true)).join('')
+          : '<div style="text-align:center;color:#64748b;padding:14px 8px;font-size:11.5px;">ยังไม่มีรายชื่อที่บันทึกไว้ กดปุ่ม <strong>"💾 บันทึก"</strong> ด้านบนเพื่อเก็บโปรไฟล์แรกเข้าคลังได้เลยครับ</div>';
+      }
+
+      const modalEl = document.getElementById('modalRosterList');
+      if (modalEl) {
+        const list = filterRecs(qModal);
+        modalEl.innerHTML = list.length
+          ? list.map(r => renderRosterCardHtml(r, false)).join('')
+          : '<div style="grid-column:1/-1;text-align:center;color:#94a3b8;padding:32px 16px;border:1px dashed #334155;border-radius:10px;">ยังไม่มีรายชื่อในคลัง หรือไม่พบคำค้นหา — กดปุ่ม <strong>"💾 บันทึกคนปัจจุบันเข้าคลัง"</strong> หรือ <strong>"📂 เปิดไฟล์ที่ Save ไว้ (.json)"</strong> ได้เลยครับ</div>';
+      }
+    }
+
+    function saveAll() {
+      try {
+        localStorage.setItem(STORAGE_DESIGN_KEY, JSON.stringify({ ...design, photoData: '', logoData: '' }));
+        localStorage.setItem(STORAGE_DATA_KEY, JSON.stringify(profileData));
+      } catch (_) {}
+      storageSet('active_session_th_v4', { currentPersonId, profileData, design });
+    }
+
+    async function loadAll() {
+      try {
+        const savedRoster = await storageGet(ROSTER_KEY);
+        if (Array.isArray(savedRoster)) teamRoster = savedRoster;
+
+        const sess = await storageGet('active_session_th_v4');
+        if (sess && sess.profileData && sess.design) {
+          currentPersonId = sess.currentPersonId || 'person_initial';
+          profileData = sess.profileData;
+          Object.assign(design, sess.design);
+        } else {
+          const dRaw = localStorage.getItem(STORAGE_DESIGN_KEY);
+          if (dRaw) Object.assign(design, JSON.parse(dRaw));
+          const pRaw = localStorage.getItem(STORAGE_DATA_KEY);
+          if (pRaw) profileData = JSON.parse(pRaw);
+        }
+        if (!Array.isArray(design.sectionConfigs) || !design.sectionConfigs.length) {
+          design.sectionConfigs = createDefaultSectionConfigs('th');
+        }
+      } catch (_) {}
+      renderAll();
+    }
+
+    loadAll();
+  </script>
+</body>
+</html>
