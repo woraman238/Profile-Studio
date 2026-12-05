@@ -1,0 +1,12 @@
+# Windows & Office temp files
+~$*
+*.tmp
+Thumbs.db
+Desktop.ini
+
+# macOS
+.DS_Store
+
+# Optional local profile data exports (prevent committing real PII accidentally)
+Profile_Data_*.json
+Team_Profiles_*.json
